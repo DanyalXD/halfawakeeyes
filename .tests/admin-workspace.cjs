@@ -8,9 +8,17 @@ const samples = {
   gigs: [{event:'Half Awake Eyes',venue:'King Tut’s Wah Wah Hut',city:'Glasgow',date:dateAt(9),doorsTime:'19:30',ticketUrl:'https://tickets.example/show',status:'available'},
     {event:'Winter Showcase',venue:'The Mash House',city:'Edinburgh',date:dateAt(24),ticketUrl:'https://tickets.example/show2'},
     {event:'Private rehearsal',hideFromLinks:true,date:dateAt(2)}],
-  'mailing-list-signups': Array.from({length:124},(_,i)=>({createdAt:dateAt(i<8?-1:-15),unsubscribed:i<2})),
+  'mailing-list-signups': Array.from({length:124},(_,i)=>({email:"contact"+i+"@example.test",createdAt:dateAt(i<8?-1:-15),unsubscribed:i<2})),
   entries:[146,221,179,282,197,240,317].map((views,i)=>({kind:'total',timestamp:dateAt(i-6)+'T00:00:00.000Z',views,tickets:[4,9,12,5,10,6,8][i],clicks:17,signups:1})),
-  messages:Array.from({length:5},(_,i)=>({id:'message-'+i,subject:'Sample enquiry',date:dateAt(-1),unread:i<3,from:'bookings@example.test'}))
+  messages:[
+    ['Maya Reid','Summer festival booking','Can you confirm availability for the Saturday evening slot?'],
+    ['Daniel Ross','Stage times for Glasgow','Doors are at 7 pm. Soundcheck is at 4.30 pm.'],
+    ['Northline Radio','Interview request','We’d love to feature the new EP on our next show.'],
+    ['Ellie Hart','Merch order enquiry','Will the shirts be available at the Glasgow show?'],
+    ['Studio West','Press photos','The monochrome edits are ready to review.']
+  ].map(([sender,subject,preview],i)=>({id:String(105-i),from:sender+' <contact'+i+'@example.test>',to:'band@example.test',subject,preview,
+    text:'Hi everyone,\n\n'+preview+'\n\nThanks,\n'+sender,date:dateAt(-i-1),unread:i<3,hasRemoteAttachments:i===1}))
+
 };
 (async()=>{
  const browser=await chromium.launch({channel:'chrome',headless:true});
@@ -30,7 +38,7 @@ const samples = {
     if(p.endsWith('/firebase-firestore.js'))return js('window.samples='+JSON.stringify(samples)+';'+
       "const fake=()=>{},first=(...args)=>args[0],empty={exists:()=>false,data:()=>({}),docs:[],empty:true,forEach:fake};"+
       "export const addDoc=fake,collection=(db,id)=>id,deleteDoc=fake,doc=(db,col,id)=>({id,col}),getDoc=async()=>empty,getDocs=async id=>{const docs=(window.samples[id]||[]).map((data,i)=>({id:'row-'+i,data:()=>data}));return {docs,empty:!docs.length,size:docs.length,forEach:fn=>docs.forEach(fn)}},getFirestore=()=>({}),orderBy=fake,limit=fake,onSnapshot=(ref,fn)=>{setTimeout(()=>fn(empty),0);return fake},query=first,runTransaction=fake,writeBatch=()=>({set:fake,delete:fake,commit:fake}),setDoc=fake,updateDoc=fake,where=fake;");
-    if(p.endsWith('/firebase-functions.js'))return js("export const getFunctions=()=>({}),httpsCallable=(fn,name)=>async()=>{if(window.offline && name==='getAdminAnalytics')throw Error('Simulated failure');return {data:{entries:window.samples.entries,messages:window.samples.messages,success:true}}};");
+    if(p.endsWith('/firebase-functions.js'))return js("export const getFunctions=()=>({}),httpsCallable=(fn,name)=>async(args)=>{if(name.startsWith('send'))throw Error('Sending is disabled in tests');if(name==='listInboxMessages'){const search=args.search||'';if(search==='slow'){window.pendingSearch=true;await new Promise(r=>window.releaseSearch=r)}return {data:{messages:window.samples.messages.filter(m=>m.subject.toLowerCase().includes(search))}}}if(window.offline && name==='getAdminAnalytics')throw Error('Simulated failure');return {data:{entries:window.samples.entries,messages:window.samples.messages,success:true}}};");
     if(p.includes('qrcode@'))return js('export default {};');
     if(p.endsWith('bootstrap.min.css'))return route.fulfill({path:path.join(root,'.tests/analytics-preview-bootstrap.css'),contentType:'text/css'});
     if(u.origin!==origin)return route.abort();
@@ -44,7 +52,7 @@ const samples = {
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(170);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow at '+width);
-    if(process.env.HAE_CAPTURES && [1440,390,320].includes(width))await page.screenshot({fullPage:name==='overview',path:path.join(process.env.HAE_CAPTURES,name+width+'.png')});
+    if(process.env.HAE_CAPTURES && [1440,390,320,820].includes(width))await page.screenshot({fullPage:name==='overview',path:path.join(process.env.HAE_CAPTURES,name+width+'.png')});
    }
    await page.goto(origin+'/admin.html');
    await page.waitForSelector('#login-form:visible');
@@ -123,6 +131,66 @@ const samples = {
     await page.click('.nav-link[data-page="'+destination+'"]');
     await page.waitForSelector('#'+destination+'-page.active');
     await capture(destination==='overview'?'returned':destination);
+    if(destination==='email'){
+      const rows=page.locator('.email-message-item');
+      await page.waitForSelector('.email-message-item');
+      assert.equal(await rows.count(),5);
+      await page.click('#email-unread');
+      assert.equal(await rows.count(),3);
+      await rows.first().click();
+      await page.waitForSelector('.email-reader-body-main:visible');
+      await capture('reader');
+      assert.ok(await page.locator('#email-reader-meta').isVisible());
+      await page.getByRole('button',{name:'Reply',exact:true}).click();
+      await page.waitForSelector('#email-compose-overlay:visible');
+      assert.equal(await page.inputValue('#email-to'),'contact0@example.test');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#email-reader-close:visible');
+      assert.equal(await rows.count(),2);
+      await page.click('#email-reader-close');
+      await page.click('#email-all');
+      await page.fill('#email-search','slow');
+      await page.waitForFunction(()=>window.pendingSearch);
+      await page.fill('#email-search','glasgow');
+      await page.waitForFunction(()=>document.querySelectorAll('.email-message-item').length===1);
+      await page.evaluate(()=>window.releaseSearch());
+      await page.waitForTimeout(80);
+      assert.equal(await rows.count(),1);
+      assert.match(await rows.first().innerText(),/Stage times/);
+      await page.fill('#email-search','');
+      await page.waitForFunction(()=>document.querySelectorAll('.email-message-item').length===5);
+      await page.locator('#email-new:visible, .email-mobile-compose-fab:visible').first().click();
+      await page.waitForSelector('#email-compose-close:visible');
+      assert.equal(await page.inputValue('#email-to'),'');
+      assert.equal(await page.inputValue('#email-subject'),'');
+      await capture('compose');
+      await page.click('.email-templates > summary');
+      await page.waitForSelector('.email-templates select:visible');
+      await page.click('.email-templates > summary');
+      await page.fill('#email-subject','Example draft');
+      await page.keyboard.press('Escape');
+      await page.waitForSelector('#email-compose-overlay',{state:'hidden'});
+      assert.ok(await page.evaluate(()=>JSON.parse(localStorage.getItem('hae-email-draft-v1:demo')).subject==='Example draft'));
+      await page.locator('#email-new:visible, .email-mobile-compose-fab:visible').first().click();
+      assert.equal(await page.inputValue('#email-subject'),'Example draft');
+      await page.click('#email-compose-close');
+      for (const folder of ['sent','inbox']) {
+        if(width<=768) await page.click('#email-mobile-menu');
+        await page.click('.email-folder-item[data-email-folder="'+folder+'"]');
+        await page.waitForSelector('.email-message-item:visible');
+        assert.equal(await page.locator('.email-folder-item.is-active').getAttribute('data-email-folder'),folder);
+      }
+      await page.locator('[data-email-view="address-book"]:visible').first().click();
+      await page.waitForSelector('#email-address-book:visible');
+      await capture('subscribers');
+      assert.ok(await page.locator('#email-address-book').evaluate(el=>el.scrollWidth<=el.clientWidth+1),'contact list overflow');
+      await page.locator('.mailing-contact-button').first().click();
+      await page.waitForSelector('#mailing-list-detail:visible');
+      if(width<=1099)await page.click('#mailing-contact-back');
+      await page.selectOption('#mailing-filter','active');
+      assert.equal(await page.locator('.mailing-contact-status').first().innerText().then(s=>s.toLowerCase()),'subscribed');
+      await page.locator('.email-folder-item[data-email-folder="inbox"]:visible, .email-mobile-nav-item[data-email-view="mail"]:visible').first().click();
+    }
     assert.equal(await page.locator('.nav-link[aria-current="page"]').getAttribute('data-page'),destination);
    }
    await page.click('#notification-bell');

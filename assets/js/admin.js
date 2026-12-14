@@ -5,7 +5,7 @@ import { renderAnalyticsInsights, matchesAnalyticsReport, matchesAnalyticsSource
 import { filterMailingContacts } from './newsletter-templates.js';
 import { saveCampaignDocuments } from './campaign-store.js';
 import { setupAdminLayout, setAdminPagePresentation } from './admin-layout.js?v=20261214-workspace';
-import { mountGigTools, readGigTools, fillGigTools, setupAdminTools } from './admin-tools.js?v=20260916-poster-palette';
+import { mountGigTools, readGigTools, fillGigTools, setupAdminTools } from './admin-tools.js?v=20261214-mail';
 import { normalizeGigDetails } from './gig-tools.js';
 import { normalizePosterTheme } from './poster-theme.js?v=20260916-palette';
 import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20261214-gigs';
@@ -57,9 +57,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       activeMailingListContactId: "",
       emailMessages: [],
       activeEmailMessage: null,
+      composeReplyId: "",
       activeEmailFolder: "inbox",
       activeEmailView: "mail",
       emailSearchTerm: "",
+      emailUnreadOnly: false,
       campaign: null,
       campaigns: [],
       notificationSettings: structuredClone(DEFAULT_NOTIFICATION_SETTINGS),
@@ -143,6 +145,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     const PUBLIC_MIRROR_KIND = "public-mirror";
     let adminLogCachePromise = null;
     let emailSearchTimer = null;
+    let mailboxVersion = 0;
+    let readerVersion = 0;
+    let composeOpener = null;
+    let replyPrefill = null;
     const prefetchedEmailIds = new Set();
 
     mountWorkflows();
@@ -251,6 +257,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       emailStatus: document.getElementById("email-status"),
       emailFolderTitle: document.getElementById("email-folder-title"),
       emailSearch: document.getElementById("email-search"),
+      emailAll: document.getElementById("email-all"),
+      emailUnread: document.getElementById("email-unread"),
+      emailUnreadCount: document.getElementById("email-unread-count"),
+      emailReaderEmpty: document.getElementById("email-reader-empty"),
       emailMessageList: document.getElementById("email-message-list"),
       emailLoadOlder: document.getElementById("email-load-older"),
       emailReaderTitle: document.getElementById("email-reader-title"),
@@ -3085,6 +3095,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
       elements.mailingListDetail.querySelector("#mailing-contact-email-action")?.addEventListener("click", () => {
         setEmailComposeStatus("");
+        state.composeReplyId = "";
+        clearEmailBcc();
         document.body.classList.remove("mailing-contact-detail-open");
         if (elements.emailTo) {
           elements.emailTo.value = extractEmailAddress(email);
@@ -3127,8 +3139,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       }
 
       setEmailComposeStatus("");
-      openEmailCompose();
+      state.composeReplyId = "";
       state.isNewsletterDraft = true;
+      openEmailCompose();
 
       if (elements.emailTo) {
         elements.emailTo.value = "contact@halfawakeeyes.co.uk";
@@ -3269,7 +3282,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           : [],
         hasRemoteAttachments: Boolean(message.hasRemoteAttachments),
         isPrefetched: Boolean(message.isPrefetched),
-        unread: Boolean(message.unread || message.isUnread),
+        unread: Boolean(message.unread ?? message.isUnread),
         raw: message
       };
     }
@@ -3494,12 +3507,14 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     async function hydratePrefetchedEmailMessage(summary) {
+      const version = mailboxVersion;
       const requestedFolder = summary.folder || state.activeEmailFolder;
       try {
         const data = await callAdminEmailFunction("getEmailMessage", {
           id: summary.id,
           folder: requestedFolder
         });
+        if (version !== mailboxVersion) return;
         const fullMessage = normalizeEmailMessage({
           ...summary.raw,
           ...summary,
@@ -3523,6 +3538,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     async function prefetchRecentEmailMessages(messages = state.emailMessages) {
+      const version = mailboxVersion;
       const candidates = messages
         .filter((message) => {
           const cacheId = getEmailMessageCacheId(message.folder || state.activeEmailFolder, message.id);
@@ -3539,17 +3555,19 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         const cacheId = getEmailMessageCacheId(candidate.folder || state.activeEmailFolder, candidate.id);
         prefetchedEmailIds.add(cacheId);
         const cached = await readCachedEmailMessage(candidate.folder || state.activeEmailFolder, candidate.id);
+        if (version !== mailboxVersion) return;
         if (cached?.text || cached?.html) {
-          const merged = normalizeEmailMessage({ ...candidate.raw, ...candidate, ...cached });
+          const current = getEmailMessageById(candidate.id);
+          if (!current || current.text || current.html) continue;
+          const merged = normalizeEmailMessage({ ...candidate.raw, ...candidate, ...cached, unread:current.unread });
           state.emailMessages = state.emailMessages.map((message) => message.id === candidate.id ? merged : message);
         } else {
           uncached.push(candidate);
         }
       }
 
-      if (!uncached.length) {
-        return;
-      }
+      if (uncached.length < candidates.length) renderEmailInbox();
+      if (!uncached.length) return;
 
       try {
         const folder = uncached[0].folder || state.activeEmailFolder;
@@ -3557,18 +3575,21 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           folder,
           ids: uncached.map((message) => message.id)
         });
+        if (version !== mailboxVersion) return;
         const prefetched = Array.isArray(data.messages)
           ? data.messages.map(normalizeEmailMessage).filter((message) => message.id)
           : [];
 
         prefetched.forEach((message) => {
           const existing = state.activeEmailFolder === folder ? getEmailMessageById(message.id) : null;
-          const merged = normalizeEmailMessage({ ...existing?.raw, ...existing, ...message });
+          if (!existing || existing.text || existing.html) return;
+          const merged = normalizeEmailMessage({ ...existing.raw, ...existing, ...message, unread:existing.unread });
           if (state.activeEmailFolder === folder) {
             state.emailMessages = state.emailMessages.map((entry) => entry.id === message.id ? merged : entry);
           }
           writeCachedEmailMessage(merged);
         });
+        renderEmailInbox();
       } catch (error) {
         uncached.forEach((message) => {
           prefetchedEmailIds.delete(getEmailMessageCacheId(message.folder || state.activeEmailFolder, message.id));
@@ -3591,7 +3612,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
     function syncEmailFolderUI() {
       elements.emailFolderButtons.forEach((button) => {
-        button.classList.toggle("is-active", button.dataset.emailFolder === state.activeEmailFolder);
+        const active = state.activeEmailView === "mail" && button.dataset.emailFolder === state.activeEmailFolder;
+        button.classList.toggle("is-active", active);
+        if (active) button.setAttribute("aria-current", "page");
+        else button.removeAttribute("aria-current");
       });
 
       if (elements.emailFolderTitle) {
@@ -3602,9 +3626,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     function syncEmailViewUI() {
       const activeView = state.activeEmailView === "address-book" ? "address-book" : "mail";
       const isFolderMenuOpen = document.body.classList.contains("email-folders-mobile-open");
+      syncEmailFolderUI();
 
       elements.emailViewButtons.forEach((button) => {
         button.classList.toggle("is-active", button.dataset.emailView === activeView);
+        button.setAttribute("aria-pressed", String(button.dataset.emailView === activeView));
       });
 
       elements.emailWorkspace?.querySelectorAll("[data-email-panel]").forEach((panel) => {
@@ -3663,8 +3689,27 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       }
     }
 
+    // Invalidate in-flight work immediately, including the debounce interval between searches.
+    function resetMailbox(search = "") {
+      mailboxVersion++;
+      readerVersion++;
+      prefetchedEmailIds.clear();
+      window.clearTimeout(emailSearchTimer);
+      emailSearchTimer = null;
+      state.emailSearchTerm = search;
+      state.emailUnreadOnly = false;
+      state.emailMessages = [];
+      state.activeEmailMessage = null;
+      state.isLoadingEmail = state.isLoadingOlderEmail = state.isLoadingEmailMessage = false;
+      state.hasMoreOlderEmail = true;
+      elements.emailMessageList.scrollTop = 0;
+      closeMobileEmailReader();
+      setEmailStatus("");
+      syncEmailFormState();
+    }
+
     function setActiveEmailFolder(folder) {
-      if (!folder || state.isLoadingEmail) {
+      if (!folder || state.isTrashingEmail) {
         return;
       }
 
@@ -3681,9 +3726,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
       state.activeEmailView = "mail";
       state.activeEmailFolder = folder;
-      state.emailMessages = [];
-      state.activeEmailMessage = null;
-      state.hasMoreOlderEmail = true;
+      elements.emailSearch.value = "";
+      resetMailbox();
       closeMobileEmailFolders();
       syncEmailViewUI();
       syncEmailFolderUI();
@@ -3820,25 +3864,23 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
-      const messages = state.emailMessages;
-      const searchTerm = state.emailSearchTerm.trim();
-      if (state.isLoadingEmail && messages.length) {
-        elements.emailCount.textContent = searchTerm
-          ? `Searching "${searchTerm}"`
-          : `${messages.length} message${messages.length === 1 ? "" : "s"}`;
-      } else if (state.isLoadingEmail) {
-        elements.emailCount.textContent = searchTerm ? `Searching "${searchTerm}"` : "Loading messages...";
-      } else if (searchTerm) {
-        elements.emailCount.textContent = `${messages.length} result${messages.length === 1 ? "" : "s"}`;
-      } else {
-        elements.emailCount.textContent = messages.length
-          ? `${messages.length} message${messages.length === 1 ? "" : "s"}`
-          : "No messages loaded";
-      }
+      const loaded = state.emailMessages;
+      const unread = loaded.filter(message => message.unread);
+      const messages = state.emailUnreadOnly ? unread : loaded;
+      const searchTerm = state.emailSearchTerm;
+      const loading = state.isLoadingEmail || emailSearchTimer !== null;
+      const noun = searchTerm ? "result" : "message";
+      elements.emailCount.textContent = loading
+        ? (searchTerm ? "Searching…" : "Loading…")
+        : loaded.length + " " + noun + (loaded.length === 1 ? "" : "s") + (state.hasMoreOlderEmail && loaded.length >= EMAIL_FOLDER_PAGE_SIZE ? " loaded" : "");
+      elements.emailAll.setAttribute("aria-pressed", String(!state.emailUnreadOnly));
+      elements.emailUnread.setAttribute("aria-pressed", String(state.emailUnreadOnly));
+      elements.emailUnreadCount.textContent = String(unread.length);
+      elements.emailMessageList.setAttribute("aria-busy", String(loading));
       elements.emailMessageList.innerHTML = "";
       syncEmailFolderUI();
       if (elements.emailLoadOlder) {
-        elements.emailLoadOlder.hidden = messages.length < EMAIL_FOLDER_PAGE_SIZE || !state.hasMoreOlderEmail;
+        elements.emailLoadOlder.hidden = loaded.length < EMAIL_FOLDER_PAGE_SIZE || !state.hasMoreOlderEmail;
         elements.emailLoadOlder.disabled = state.isLoadingEmail || state.isLoadingOlderEmail;
         elements.emailLoadOlder.textContent = state.isLoadingOlderEmail
           ? "Loading older..."
@@ -3850,8 +3892,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       if (!messages.length) {
         const empty = document.createElement("div");
         empty.className = "gig-admin-empty";
-        empty.textContent = state.isLoadingEmail
+        empty.textContent = loading
           ? searchTerm ? `Searching ${getEmailFolderLabel().toLowerCase()}...` : `Loading ${getEmailFolderLabel().toLowerCase()}...`
+          : state.emailUnreadOnly ? "No unread messages in this list."
           : searchTerm ? `No mailbox results for "${searchTerm}".` : `No messages in ${getEmailFolderLabel().toLowerCase()}.`;
         elements.emailMessageList.appendChild(empty);
         return;
@@ -3866,7 +3909,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         const avatar = document.createElement("div");
         avatar.className = "email-message-avatar";
-        avatar.textContent = getEmailSenderInitials(message.from);
+        const outgoing = ["sent", "drafts"].includes(state.activeEmailFolder);
+        const contact = (outgoing ? message.to : message.from) || (outgoing ? "No recipient" : "Unknown sender");
+        const displayName = contact.split("<")[0].replaceAll('"', "").trim() || contact;
+        avatar.textContent = getEmailSenderInitials(displayName);
+        avatar.setAttribute("aria-hidden", "true");
+        if (state.activeEmailMessage?.id === message.id) item.setAttribute("aria-current", "true");
 
         const body = document.createElement("div");
         body.className = "email-message-summary";
@@ -3876,7 +3924,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         const from = document.createElement("div");
         from.className = "email-message-from";
-        from.textContent = message.from || "Unknown sender";
+        from.textContent = (outgoing ? "To: " : "") + displayName;
+        from.title = contact;
 
         const date = document.createElement("div");
         date.className = "email-message-date";
@@ -3888,9 +3937,24 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         const preview = document.createElement("div");
         preview.className = "email-message-preview";
-        preview.textContent = message.preview || message.text || "Open to read this message.";
+        preview.textContent = (message.preview || message.text || "").trim().slice(0, 200);
+        preview.hidden = !preview.textContent;
+        if (message.unread) {
+          const unreadLabel = document.createElement("span");
+          unreadLabel.className = "visually-hidden";
+          unreadLabel.textContent = "Unread: ";
+          subject.prepend(unreadLabel);
+        }
+        if (message.hasRemoteAttachments || message.attachments?.length) {
+          const clip = document.createElement("span");
+          clip.className = "email-has-files";
+          clip.setAttribute("role", "img");
+          clip.setAttribute("aria-label", "Has attachments");
+          top.append(clip);
+        }
 
-        top.append(from, date);
+        top.prepend(from);
+        top.append(date);
         body.append(top, subject, preview);
         item.append(avatar, body);
         item.addEventListener("click", () => {
@@ -3957,18 +4021,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       const message = state.activeEmailMessage;
       elements.emailReader.innerHTML = "";
 
-      if (!message) {
-        elements.emailReaderTitle.textContent = "Message";
-        elements.emailReaderMeta.textContent = "Select a message";
-        const empty = document.createElement("div");
-        empty.className = "gig-admin-empty";
-        empty.textContent = "Choose an inbox message to view its contents.";
-        elements.emailReader.appendChild(empty);
-        return;
-      }
-
-      elements.emailReaderTitle.textContent = "Message";
-      elements.emailReaderMeta.textContent = formatTimestamp(message.date) || "No date";
+      if (!message) closeMobileEmailReader();
+      elements.emailReaderEmpty.hidden = Boolean(message);
+      elements.emailReader.hidden = !message;
+      elements.emailReaderClose.hidden = !message;
+      elements.emailReaderTitle.textContent = getEmailFolderLabel();
+      const sent = new Date(message?.date);
+      elements.emailReaderMeta.textContent = message?.date && !Number.isNaN(sent.getTime())
+        ? sent.toLocaleString("en-GB", {day:"numeric", month:"short", year:"numeric", hour:"2-digit", minute:"2-digit"}) : "";
+      if (!message) return;
 
       const header = document.createElement("div");
       header.className = "email-reader-message-header";
@@ -3988,11 +4049,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       subject.className = "email-reader-subject";
       subject.textContent = message.subject || "(No subject)";
 
-      const sentAt = document.createElement("div");
-      sentAt.className = "email-reader-sent-at";
-      sentAt.textContent = formatTimestamp(message.date) || "";
-
-      headerCopy.append(sender, subject, sentAt);
+      headerCopy.append(subject, sender);
       header.append(avatar, headerCopy);
 
       const meta = document.createElement("div");
@@ -4118,10 +4175,15 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
+      if (elements.emailComposeOverlay.hidden) composeOpener = document.activeElement;
+      document.getElementById("email-compose-title").textContent =
+        state.isNewsletterDraft ? "Newsletter" : state.composeReplyId ? "Reply" : "New message";
       elements.emailComposeOverlay.hidden = false;
       document.body.classList.add("email-compose-open");
       window.setTimeout(() => {
-        elements.emailTo?.focus();
+        if (!elements.emailComposeOverlay.hidden && !elements.emailComposeOverlay.contains(document.activeElement)) {
+          (elements.emailTo.value ? elements.emailSubject : elements.emailTo).focus();
+        }
       }, 0);
     }
 
@@ -4130,8 +4192,19 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
+      if (elements.emailComposeOverlay.hidden) return;
+      elements.emailComposeForm.dispatchEvent(new Event("hae-compose-closing"));
+      // Closing a reply without writing anything should leave Compose ready for a new message.
+      if (replyPrefill && state.composeReplyId && elements.emailTo.value === replyPrefill.to &&
+          elements.emailSubject.value === replyPrefill.subject && !elements.emailBcc.value &&
+          !getEmailBodyText() && !elements.emailAttachments.files.length) {
+        resetEmailComposeForm();
+      }
+      replyPrefill = null;
       elements.emailComposeOverlay.hidden = true;
       document.body.classList.remove("email-compose-open");
+      composeOpener?.focus({preventScroll:true});
+      composeOpener = null;
     }
 
     function clearEmailBcc() {
@@ -4590,15 +4663,21 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
+      if (!state.authUser || emailSearchTimer !== null) return;
+      const version = mailboxVersion;
+      state.isLoadingEmail = true;
       const requestedFolder = state.activeEmailFolder;
       const requestedSearch = state.emailSearchTerm.trim();
       let cachedMessages = requestedSearch ? [] : await readCachedEmailFolder(requestedFolder);
+      if (version !== mailboxVersion) return;
       if (!cachedMessages.length && !requestedSearch) {
         cachedMessages = await readServerCachedEmailFolder(requestedFolder);
+        if (version !== mailboxVersion) return;
         if (cachedMessages.length) {
           await writeCachedEmailFolder(requestedFolder, cachedMessages);
         }
       }
+      if (version !== mailboxVersion) return;
       const hasCachedMessages = cachedMessages.length > 0;
       if (hasCachedMessages) {
         state.emailMessages = cachedMessages;
@@ -4615,9 +4694,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         prefetchRecentEmailMessages(cachedMessages);
       }
 
-      state.isLoadingEmail = true;
       let didFail = false;
-      let isStaleRequest = false;
       syncRefreshButton();
       syncEmailFormState();
       if (!hasCachedMessages) {
@@ -4641,10 +4718,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           sinceUid,
           search: requestedSearch
         });
-        if (state.activeEmailFolder !== requestedFolder || state.emailSearchTerm.trim() !== requestedSearch) {
-          isStaleRequest = true;
-          return;
-        }
+        if (version !== mailboxVersion) return;
         const messages = Array.isArray(data.messages) ? data.messages : [];
         const normalizedMessages = messages.map(normalizeEmailMessage).filter((message) => message.id);
         state.emailMessages = hasCachedMessages && !requestedSearch
@@ -4657,6 +4731,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         }
         if (!requestedSearch) {
           await writeCachedEmailFolder(requestedFolder, state.emailMessages);
+          if (version !== mailboxVersion) return;
           prefetchRecentEmailMessages(state.emailMessages);
         }
         if (state.activeEmailMessage && !getEmailMessageById(state.activeEmailMessage.id)) {
@@ -4669,6 +4744,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           updateHeroMeta(new Date().toLocaleString());
         }
       } catch (error) {
+        if (version !== mailboxVersion) return;
         didFail = true;
         console.error("Error loading email inbox:", error);
         const errorMessage = getEmailFunctionErrorMessage(error, "Could not load IONOS email.");
@@ -4695,9 +4771,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           }
         }
       } finally {
-        if (isStaleRequest) {
-          return;
-        }
+        if (version !== mailboxVersion) return;
+        elements.emailMessageList.setAttribute("aria-busy", "false");
         state.isLoadingEmail = false;
         syncRefreshButton();
         syncEmailFormState();
@@ -4717,6 +4792,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
       const requestedFolder = state.activeEmailFolder;
       const requestedSearch = state.emailSearchTerm.trim();
+      const version = mailboxVersion;
       const beforeUid = getOldestEmailUid(state.emailMessages);
       if (!beforeUid) {
         return;
@@ -4733,7 +4809,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           beforeUid,
           search: requestedSearch
         });
-        if (state.activeEmailFolder !== requestedFolder || state.emailSearchTerm.trim() !== requestedSearch) {
+        if (version !== mailboxVersion) {
           return;
         }
 
@@ -4748,9 +4824,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         renderEmailInbox();
         setEmailStatus(olderMessages.length ? "" : requestedSearch ? "No more mailbox results found." : "No older messages found.");
       } catch (error) {
+        if (version !== mailboxVersion) return;
         console.error("Error loading older email messages:", error);
         setEmailStatus(getEmailFunctionErrorMessage(error, "Could not load older messages."), "is-error");
       } finally {
+        if (version !== mailboxVersion) return;
         state.isLoadingOlderEmail = false;
         renderEmailInbox();
         syncEmailFormState();
@@ -4763,11 +4841,20 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
+      const version = ++readerVersion;
+      const rememberRead = () => {
+        if (!state.emailSearchTerm) writeCachedEmailFolder(state.activeEmailFolder, state.emailMessages);
+      };
+      state.isLoadingEmailMessage = false;
+      syncEmailFormState();
+      elements.emailReader.scrollTop = 0;
+      elements.emailReader.closest(".email-reader-card").scrollTop = 0;
       if (summary.text || summary.html) {
         const shouldHydrate = summary.isPrefetched;
         const openedMessage = normalizeEmailMessage({ ...summary.raw, ...summary, unread: false });
         state.emailMessages = state.emailMessages.map((message) => message.id === messageId ? openedMessage : message);
         state.activeEmailMessage = openedMessage;
+        rememberRead();
         renderEmailInbox();
         renderEmailReader();
         document.body.classList.add("email-reader-mobile-open");
@@ -4779,10 +4866,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       }
 
       const cachedMessage = await readCachedEmailMessage(summary.folder || state.activeEmailFolder, messageId);
+      if (version !== readerVersion) return;
       if (cachedMessage?.text || cachedMessage?.html) {
         const mergedCachedMessage = normalizeEmailMessage({ ...summary.raw, ...summary, ...cachedMessage, unread: false });
         state.emailMessages = state.emailMessages.map((message) => message.id === messageId ? mergedCachedMessage : message);
         state.activeEmailMessage = mergedCachedMessage;
+        rememberRead();
         renderEmailInbox();
         renderEmailReader();
         document.body.classList.add("email-reader-mobile-open");
@@ -4805,20 +4894,24 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           id: messageId,
           folder: summary.folder || state.activeEmailFolder
         });
+        if (version !== readerVersion) return;
         const fullMessage = normalizeEmailMessage({ ...summary.raw, ...summary, ...(data.message || data), unread: false });
         state.isLoadingEmailMessage = false;
         state.emailMessages = state.emailMessages.map((message) => message.id === messageId ? fullMessage : message);
         state.activeEmailMessage = fullMessage;
-        await writeCachedEmailMessage(fullMessage);
+        rememberRead();
+        writeCachedEmailMessage(fullMessage);
         renderEmailInbox();
         renderEmailReader();
         setEmailStatus("");
       } catch (error) {
+        if (version !== readerVersion) return;
         console.error("Error loading email message:", error);
         state.isLoadingEmailMessage = false;
         renderEmailReader();
         setEmailStatus(getEmailFunctionErrorMessage(error, "Could not load the full message body."), "is-error");
       } finally {
+        if (version !== readerVersion) return;
         state.isLoadingEmailMessage = false;
         syncEmailFormState();
       }
@@ -4841,7 +4934,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         });
 
         state.emailMessages = state.emailMessages.filter((item) => item.id !== message.id);
-        await writeCachedEmailFolder(state.activeEmailFolder, state.emailMessages);
+        if (!state.emailSearchTerm) await writeCachedEmailFolder(state.activeEmailFolder, state.emailMessages);
         state.activeEmailMessage = null;
         closeMobileEmailReader();
         renderEmailInbox();
@@ -4863,10 +4956,16 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
+      if (elements.emailAttachments.files.length || getEmailBodyText() || elements.emailSubject.value) {
+        if (!window.confirm("Replace the current draft and remove its attachments to start this reply?")) return;
+        resetEmailComposeForm();
+      }
+      state.composeReplyId = message.id;
       elements.emailTo.value = extractEmailAddress(message.from);
       elements.emailSubject.value = /^re:/i.test(message.subject) ? message.subject : `Re: ${message.subject || ""}`.trim();
       elements.emailBody.innerHTML = "";
       clearEmailBcc();
+      replyPrefill = { to: elements.emailTo.value, subject: elements.emailSubject.value };
       openEmailCompose();
       elements.emailBody.focus();
       setEmailComposeStatus("Reply fields filled from the selected message.");
@@ -4881,6 +4980,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     function resetEmailComposeForm() {
+      state.composeReplyId = "";
       elements.emailComposeForm?.reset();
       if (elements.emailBody) {
         elements.emailBody.innerHTML = "";
@@ -5008,7 +5108,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           bcc = bcc.split(',').map(email => email.trim()).filter(email => active.has(email.toLowerCase())).join(', ');
           if (!bcc) throw new Error('No active newsletter recipients remain. Close this draft and select recipients again.');
         }
-        const emailPayload = {to, bcc, subject, text:body, html, attachments, replyToMessageId:state.activeEmailMessage?.id || ""};
+        const emailPayload = {to, bcc, subject, text:body, html, attachments, replyToMessageId:state.composeReplyId};
         if (state.isNewsletterDraft) {
           let remaining = [...new Set(bcc.split(',').map(email => email.trim().toLowerCase()).filter(Boolean))];
           const total = remaining.length;
@@ -6904,7 +7004,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         setAnalyticsCacheStatus('Could not update analytics. Displayed totals may be out of date. Use Refresh to retry.');
       }
     });
-    document.addEventListener('hae-admin-account-changing', () => liveAnalytics.stop());
+    document.addEventListener('hae-admin-account-changing', () => {
+      liveAnalytics.stop();
+      resetMailbox();
+      elements.emailSearch.value = "";
+      renderEmailInbox();
+      renderEmailReader();
+    });
     function loadLogs() {
       if (!state.authUser || state.activePage !== 'analytics') return;
       state.viewMode = 'events';
@@ -7450,22 +7556,28 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         }
       });
 
+      for (const filter of [elements.emailAll, elements.emailUnread]) {
+        filter.addEventListener("click", () => {
+          state.emailUnreadOnly = filter === elements.emailUnread;
+          elements.emailMessageList.scrollTop = 0;
+          renderEmailInbox();
+        });
+      }
+
       elements.emailRefresh?.addEventListener("click", () => {
         loadEmailInbox();
       });
 
       elements.emailSearch?.addEventListener("input", (event) => {
-        window.clearTimeout(emailSearchTimer);
-        state.emailSearchTerm = event.target.value.trim();
-        state.emailMessages = [];
-        state.activeEmailMessage = null;
-        state.hasMoreOlderEmail = true;
+        const term = event.target.value.trim();
+        if (term === state.emailSearchTerm) return;
+        resetMailbox(term);
+        emailSearchTimer = window.setTimeout(() => {
+          emailSearchTimer = null;
+          loadEmailInbox();
+        }, term ? 300 : 0);
         renderEmailInbox();
         renderEmailReader();
-
-        emailSearchTimer = window.setTimeout(() => {
-          loadEmailInbox();
-        }, 350);
       });
 
       elements.emailLoadOlder?.addEventListener("click", () => {
@@ -7528,7 +7640,16 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       });
 
       elements.emailReaderClose?.addEventListener("click", () => {
+        readerVersion++;
+        state.isLoadingEmailMessage = false;
+        state.activeEmailMessage = null;
+        const selected = elements.emailMessageList.querySelector('[aria-current="true"]');
+        selected?.removeAttribute("aria-current");
+        selected?.classList.remove("is-active");
         closeMobileEmailReader();
+        renderEmailReader();
+        syncEmailFormState();
+        (selected || elements.emailUnread).focus({preventScroll:true});
       });
 
       document.addEventListener("click", (event) => {
@@ -7536,6 +7657,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           document.body.classList.contains("email-reader-mobile-open")
           && isMobileNavViewport()
           && elements.emailReader
+          && !document.body.classList.contains("email-compose-open")
           && !event.target.closest(".email-reader-card")
           && !event.target.closest(".email-message-item")
         ) {
@@ -7657,7 +7779,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
       window.addEventListener("keydown", (event) => {
         if (event.key === "Escape") {
-          closeEmailCompose();
+          if (!elements.emailComposeOverlay.hidden) {
+            closeEmailCompose();
+            return;
+          }
           closeMobileEmailReader();
           closeMobileEmailFolders();
           closeMobileNav();
@@ -7686,7 +7811,11 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         let destinationLoad;
         if (item.page === 'subscribers' || item.page === 'email') {
           state.activeEmailView = item.page === 'subscribers' ? 'address-book' : 'mail';
-          if (item.page === 'email') state.activeEmailFolder = 'inbox';
+          if (item.page === 'email') {
+            resetMailbox();
+            elements.emailSearch.value = "";
+            state.activeEmailFolder = 'inbox';
+          }
           destinationLoad = setActivePage('email');
         } else {destinationLoad = setActivePage('analytics');setAnalyticsSubview('overview');}
         const navigation = pageNavigationVersion;

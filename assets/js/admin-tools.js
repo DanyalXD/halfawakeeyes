@@ -148,15 +148,15 @@ function setupDrafts(api) {
   let timer, changed = false;
   const key = () => state.authUser?.uid ? `hae-email-draft-v1:${state.authUser.uid}` : '';
   const capture = () => ({to:$('email-to').value, bcc:$('email-bcc').value, subject:$('email-subject').value, body:$('email-body').innerText,
-    html:$('email-body').innerHTML, newsletter:!!state.isNewsletterDraft, replyToMessageId:state.activeEmailMessage?.id || '', attachments:Array.from($('email-attachments').files || []).map(f => f.name), savedAt:Date.now()});
+    html:$('email-body').innerHTML, newsletter:!!state.isNewsletterDraft, replyToMessageId:state.composeReplyId || '', attachments:Array.from($('email-attachments').files || []).map(f => f.name), savedAt:Date.now()});
   const save = () => {
     clearTimeout(timer); if (!changed || !key()) return;
-    try { localStorage.setItem(key(), JSON.stringify(capture())); changed = false; status.textContent = 'Draft saved on this device. Reattach files after restoring.'; }
+    try { localStorage.setItem(key(), JSON.stringify(capture())); changed = false; status.textContent = 'Draft saved on this device.' + ($('email-attachments').files.length ? ' Reattach files after restoring.' : ''); }
     catch { status.textContent = 'Draft could not be saved on this device. Keep this window open or copy your message.'; }
   };
   form.addEventListener('input', () => { changed = true; clearTimeout(timer); timer = setTimeout(save, 500); });
   form.addEventListener('change', () => { changed = true; save(); });
-  $('email-compose-close').addEventListener('click', save);
+  form.addEventListener('hae-compose-closing', save);
   window.addEventListener('pagehide', save);
   window.addEventListener('beforeunload', save);
   const applyText = (subject, body) => { $('email-subject').value = subject; $('email-body').replaceChildren(plainDraftHtml(body)); changed = true; save(); };
@@ -169,7 +169,7 @@ function setupDrafts(api) {
       if (!emails.length) { libraryStatus.textContent = 'Add subscribers before starting a newsletter. Templates are also available in the email composer.'; return; }
       api.composeNewsletter(emails);
     }
-    applyText(entry.subject, entry.body); template.value = '';
+    applyText(entry.subject, entry.body); template.value = ''; templates.open = false;
     status.textContent = 'Template added. Replace the bracketed details before sending.';
     templateHint.hidden = false;
     $('email-subject').dispatchEvent(new Event('input', {bubbles:true}));
@@ -223,7 +223,8 @@ function setupDrafts(api) {
       if (($('email-subject').value || $('email-body').innerText.trim()) && !confirm('Replace this message with the saved draft?')) return;
       $('email-to').value = draft.to || ''; $('email-bcc').value = draft.bcc || ''; $('email-bcc-row').hidden = !draft.bcc;
       state.isNewsletterDraft = !!draft.newsletter;
-      state.activeEmailMessage = draft.replyToMessageId ? { id: draft.replyToMessageId } : null;
+      state.composeReplyId = draft.replyToMessageId || '';
+      $('email-compose-title').textContent = state.isNewsletterDraft ? 'Newsletter' : state.composeReplyId ? 'Reply' : 'New message';
       $('email-attachments').value = ''; api.renderComposeAttachments();
       $('email-subject').value = draft.subject || '';
       $('email-body').replaceChildren(safeDraftHtml(draft.html || '', draft.body || ''));
@@ -290,14 +291,23 @@ function setupDrafts(api) {
   });
   siteOptions.append(siteSummary,loadSources,sourceSelect,sourcePreview,fillTemplate,insertDetails,sourceStatus);
   document.addEventListener('hae-admin-account-changing',()=>{sources=[];sourceSelect.replaceChildren(new Option('Load your saved site content first',''));sourcePreview.textContent='';sourceStatus.textContent='';siteOptions.open=false;});
-  controls.append(templateHint, siteOptions, templateOptions);
+  const templates = document.createElement('details');
+  templates.className = 'email-templates';
+  const heading = document.createElement('summary');
+  heading.textContent = 'Templates';
+  templates.append(heading, template, siteOptions, templateOptions);
+  controls.prepend(templates);
+  controls.append(templateHint);
+  templates.addEventListener('toggle', () => { if (templates.open) draftOptions.open = false; });
+  draftOptions.addEventListener('toggle', () => { if (draftOptions.open) templates.open = false; });
+  document.addEventListener('hae-admin-account-changing', () => { templates.open = draftOptions.open = false; });
   form.prepend(controls);
   document.addEventListener('hae-email-sent', () => { templateHint.hidden = true; clearTimeout(timer); changed = false; try { localStorage.removeItem(key()); status.textContent = 'Sent. Saved draft cleared.'; } catch { status.textContent = 'Sent. Remove the saved draft manually before restoring another message.'; } });
   document.addEventListener('hae-admin-account-changing', () => {
     save(); clearTimeout(timer); changed = false;
     $('email-to').value = ''; $('email-bcc').value = ''; $('email-bcc-row').hidden = true;
     $('email-subject').value = ''; $('email-body').replaceChildren(); $('email-attachments').value = '';
-    state.isNewsletterDraft = false; state.activeEmailMessage = null;
+    state.isNewsletterDraft = false; state.activeEmailMessage = null; state.composeReplyId = '';
     $('email-compose-overlay').hidden = true; document.body.classList.remove('email-compose-open');
     api.renderComposeAttachments(); status.textContent = ''; templateName.value = ''; templateHint.hidden = true; templateOptions.open = false; library.open = false; libraryGrid.replaceChildren(); libraryStatus.textContent = ''; template.replaceChildren(new Option('Choose a template', ''));
   });
