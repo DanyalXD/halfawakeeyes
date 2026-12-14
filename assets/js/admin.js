@@ -1,3 +1,4 @@
+import { setupLinkOrder } from './admin-link-order.js?v=20261214-link-order';
 import { createLiveAnalytics } from './analytics-live.js?v=20261008-realtime';
 import { setupTicketTracker } from './admin-ticket-tracker.js?v=20261008-tickets-page';
 import { setupNotificationBell, waitForNotificationPage } from './admin-notification-bell.js?v=20261008-page-view-alerts';
@@ -103,13 +104,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       isUpdatingGig: false,
       isUpdatingLink: false,
       isReorderingLinks: false,
-      isDraggingLinks: false,
       isMobileNavOpen: false,
       activeDetailsId: null,
       activeGigId: null,
       activeLinkId: null,
-      draggingLinkId: null,
-      draggingLinkGroup: "",
       authUser: null,
       expandedSessions: new Set(),
       deletingIds: new Set(),
@@ -1957,255 +1955,91 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       );
     }
 
-    function getLinkGroupLabel(group) {
-      return group === "social" ? "Social Row" : "Main Links";
+    const linkGroups = elements.socialLinkList.closest(".link-admin-groups");
+    const cancelLinkDrag = setupLinkOrder(linkGroups, { busy: linkOrderBusy, move: reorderLinks });
+    const orderStatus = document.getElementById("link-order-status");
+    let orderStatusTimer;
+
+    function linkOrderBusy() {
+      return state.isReorderingLinks || state.isLoadingLinks || state.isSavingLink
+        || state.isUpdatingLink || state.isSeedingLinks || state.deletingLinkIds.size > 0;
     }
 
-    function clearLinkDragHints() {
-      document.querySelectorAll(".link-admin-item.drop-before, .link-admin-item.drop-after").forEach((item) => {
-        item.classList.remove("drop-before", "drop-after");
-      });
-      document.querySelectorAll(".link-admin-list.is-drop-target").forEach((list) => {
-        list.classList.remove("is-drop-target");
-      });
+    function showOrderStatus(message) {
+      clearTimeout(orderStatusTimer);
+      orderStatus.textContent = message;
+      orderStatusTimer = setTimeout(() => { orderStatus.textContent = ""; }, 3500);
     }
 
-    function clearLinkDragState() {
-      document.querySelectorAll(".link-admin-item.is-dragging").forEach((item) => {
-        item.classList.remove("is-dragging");
-      });
-      clearLinkDragHints();
-      state.draggingLinkId = null;
-      state.draggingLinkGroup = "";
-      state.isDraggingLinks = false;
-      document.body.classList.remove("link-drag-active");
-    }
+    async function reorderLinks(id, group, index, key) {
+      const link = getLinkById(id);
+      if (!link || linkOrderBusy()) return;
 
-    function getLinkDropAfterElement(listElement, clientY) {
-      const items = [...listElement.querySelectorAll(".link-admin-item:not(.is-dragging)")];
-      let closest = { offset: Number.NEGATIVE_INFINITY, element: null };
+      const lists = { social: getLinksByGroup("social"), main: getLinksByGroup("main") };
+      const from = lists[link.group];
+      const originalIndex = from.indexOf(link);
+      const to = lists[group];
+      if (!to || originalIndex < 0 || (to === from && originalIndex === index)) return;
+      from.splice(originalIndex, 1);
+      const position = index ?? to.length;
+      to.splice(position, 0, link);
 
-      items.forEach((item) => {
-        const rect = item.getBoundingClientRect();
-        const offset = clientY - rect.top - (rect.height / 2);
-        if (offset < 0 && offset > closest.offset) {
-          closest = { offset, element: item };
+      const previous = state.links;
+      const user = state.authUser;
+      const ordered = [];
+      const changes = [];
+      for (const [name, rows] of Object.entries(lists)) {
+        if (rows !== to && rows !== from) {
+          ordered.push(...rows);
+          continue;
         }
-      });
-
-      return closest.element;
-    }
-
-    function getLinkDropTargetFromPoint(clientX, clientY) {
-      const hit = document.elementFromPoint(clientX, clientY);
-      const listElement = hit?.closest(".link-admin-list[data-link-group]");
-
-      clearLinkDragHints();
-
-      if (!listElement) {
-        return null;
+        rows.forEach((row, i) => {
+          const sortOrder = (name === "social" ? 0 : 1000) + (i + 1) * 10;
+          ordered.push({ ...row, group: name, sortOrder });
+          if (row.group !== name || row.sortOrder !== sortOrder) changes.push({ id: row.id, group: name, sortOrder });
+        });
       }
 
-      listElement.classList.add("is-drop-target");
-      const afterElement = getLinkDropAfterElement(listElement, clientY);
-
-      if (afterElement) {
-        afterElement.classList.add("drop-before");
-      } else {
-        const items = [...listElement.querySelectorAll(".link-admin-item:not(.is-dragging)")];
-        const lastItem = items.at(-1);
-        if (lastItem) {
-          lastItem.classList.add("drop-after");
-        }
-      }
-
-      return {
-        targetGroup: listElement.dataset.linkGroup === "social" ? "social" : "main",
-        targetId: afterElement?.dataset.linkId || "",
-        placeAfter: false
-      };
-    }
-
-    function startLinkPointerDrag(event, linkId, sourceGroup, item) {
-      if (state.isLoadingLinks || state.isReorderingLinks || state.isSavingLink || state.isUpdatingLink) {
-        return;
-      }
-
-      event.preventDefault();
-      const draggedLinkId = linkId;
-      const draggedSourceGroup = sourceGroup === "social" ? "social" : "main";
-      clearLinkDragState();
-      state.draggingLinkId = draggedLinkId;
-      state.draggingLinkGroup = draggedSourceGroup;
-      state.isDraggingLinks = true;
-      item.classList.add("is-dragging");
-      document.body.classList.add("link-drag-active");
-
-      const handlePointerMove = (moveEvent) => {
-        if (!state.isDraggingLinks) {
-          return;
-        }
-
-        getLinkDropTargetFromPoint(moveEvent.clientX, moveEvent.clientY);
-      };
-
-      const finishPointerDrag = (endEvent) => {
-        if (!state.isDraggingLinks) {
-          clearLinkDragState();
-          return;
-        }
-
-        const dropTarget = getLinkDropTargetFromPoint(endEvent.clientX, endEvent.clientY);
-        clearLinkDragState();
-
-        if (!dropTarget) {
-          return;
-        }
-
-        const droppingOnSelf = dropTarget.targetGroup === draggedSourceGroup
-          && dropTarget.targetId === draggedLinkId;
-
-        if (droppingOnSelf) {
-          return;
-        }
-
-        reorderLinks(draggedLinkId, dropTarget);
-      };
-
-      const cleanupPointerDrag = () => {
-        window.removeEventListener("pointermove", handlePointerMove);
-        window.removeEventListener("pointerup", finishPointerDrag);
-        window.removeEventListener("pointercancel", clearLinkDragState);
-      };
-
-      window.addEventListener("pointermove", handlePointerMove);
-      window.addEventListener("pointerup", (endEvent) => {
-        cleanupPointerDrag();
-        finishPointerDrag(endEvent);
-      }, { once: true });
-      window.addEventListener("pointercancel", () => {
-        cleanupPointerDrag();
-        clearLinkDragState();
-      }, { once: true });
-    }
-
-    function getLinkGroupSortOrder(group, index) {
-      return group === "social"
-        ? (index + 1) * 10
-        : 1000 + ((index + 1) * 10);
-    }
-
-    function buildReorderedLinks(dragId, targetGroup, targetId = "", placeAfter = false) {
-      const groupedLinks = {
-        social: getLinksByGroup("social").filter((link) => link.id !== dragId),
-        main: getLinksByGroup("main").filter((link) => link.id !== dragId)
-      };
-
-      const draggedLink = getLinkById(dragId);
-      if (!draggedLink) {
-        return null;
-      }
-
-      const normalizedTargetGroup = targetGroup === "social" ? "social" : "main";
-      const destinationList = groupedLinks[normalizedTargetGroup];
-      const reorderedLink = { ...draggedLink, group: normalizedTargetGroup };
-
-      if (targetId) {
-        const targetIndex = destinationList.findIndex((link) => link.id === targetId);
-        if (targetIndex === -1) {
-          destinationList.push(reorderedLink);
-        } else {
-          destinationList.splice(targetIndex + (placeAfter ? 1 : 0), 0, reorderedLink);
-        }
-      } else {
-        destinationList.push(reorderedLink);
-      }
-
-      const normalizedLinks = [
-        ...groupedLinks.social.map((link, index) => ({
-          ...link,
-          group: "social",
-          sortOrder: getLinkGroupSortOrder("social", index)
-        })),
-        ...groupedLinks.main.map((link, index) => ({
-          ...link,
-          group: "main",
-          sortOrder: getLinkGroupSortOrder("main", index)
-        }))
-      ];
-
-      const changed = normalizedLinks.filter((link) => {
-        const existing = getLinkById(link.id);
-        return !existing
-          || existing.group !== link.group
-          || Number.parseInt(existing.sortOrder, 10) !== link.sortOrder;
-      });
-
-      return {
-        ordered: sortLinksByOrder(normalizedLinks),
-        changed
-      };
-    }
-
-    async function reorderLinks(dragId, { targetGroup, targetId = "", placeAfter = false } = {}) {
-      if (!dragId || state.isReorderingLinks || state.isLoadingLinks || state.isSavingLink || state.isUpdatingLink) {
-        clearLinkDragState();
-        return;
-      }
-
-      const nextState = buildReorderedLinks(dragId, targetGroup, targetId, placeAfter);
-      if (!nextState || !nextState.changed.length) {
-        clearLinkDragState();
-        return;
+      function displayOrder(links) {
+        state.links = links;
+        renderLinks();
+        const item = [...linkGroups.querySelectorAll(".link-admin-item")].find(row => row.dataset.linkId === id);
+        if (!item || state.activePage !== "links") return;
+        const step = key && item.querySelector('[data-link-step="' + key + '"]');
+        const control = step && !step.disabled ? step : item.querySelector(".link-admin-handle");
+        control.focus({ preventScroll: true });
+        item.scrollIntoView({ block: "nearest", behavior: "instant" });
       }
 
       state.isReorderingLinks = true;
-      state.links = nextState.ordered;
-      setLinkStatus(`Saving ${getLinkGroupLabel(targetGroup)} order...`);
-      renderLinks();
-      syncLinkFormState();
+      syncRefreshButton();
       syncLinkEditState();
-
       try {
-        await Promise.all(
-          nextState.changed.map((link) => updateDoc(doc(db, "links", link.id), {
-            group: link.group,
-            sortOrder: link.sortOrder
-          }))
-        );
-        await syncPublicLinksMirror(state.links);
-
-        setLinkStatus("Link order updated.", "is-success");
+        displayOrder(ordered);
+        showOrderStatus("Saving link order…");
+        // Publish the same order in the same commit, including cross-group moves.
+        const batch = writeBatch(db);
+        for (const { id, group, sortOrder } of changes) {
+          batch.update(doc(db, "links", id), { group, sortOrder });
+        }
+        batch.set(doc(db, "links", PUBLIC_MIRROR_DOC_ID), buildPublicLinksMirrorPayload(ordered));
+        await batch.commit();
+        if (state.authUser === user && state.links === ordered) {
+          workflows?.publishStatus("links", "Published. Public listings are up to date.");
+          showOrderStatus("Saved · " + link.title + " moved to " + (position + 1) + " of " + to.length);
+        }
       } catch (error) {
         console.error("Error reordering links:", error);
-        setLinkStatus("Could not update link order. Check the browser console for details.", "is-error");
-        await loadLinks();
+        if (state.authUser === user && state.links === ordered) {
+          displayOrder(previous);
+          showOrderStatus("Couldn’t save. Previous order restored.");
+        }
       } finally {
         state.isReorderingLinks = false;
-        clearLinkDragState();
+        syncRefreshButton();
         syncLinkFormState();
         syncLinkEditState();
       }
-    }
-
-    function moveLinkToGroup(id, targetGroup) {
-      const link = getLinkById(id);
-      if (!link) {
-        return;
-      }
-
-      const normalizedTargetGroup = targetGroup === "social" ? "social" : "main";
-      const currentGroup = link.group === "social" ? "social" : "main";
-
-      if (normalizedTargetGroup === currentGroup) {
-        return;
-      }
-
-      reorderLinks(id, {
-        targetGroup: normalizedTargetGroup,
-        targetId: "",
-        placeAfter: true
-      });
     }
 
     function getNextLinkSortOrder() {
@@ -2319,6 +2153,10 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     function syncLinkFormState() {
+      linkGroups.setAttribute("aria-busy", String(linkOrderBusy()));
+      linkGroups.querySelectorAll(".row-action:not(.link-step)").forEach(button => {
+        button.disabled = linkOrderBusy();
+      });
       elements.saveLink.disabled = state.isSavingLink || state.isSeedingLinks || state.isReorderingLinks;
       elements.saveLink.textContent = state.isSavingLink ? "Saving..." : "Save Link";
       elements.seedLinks.disabled = state.isLoadingLinks || state.isSavingLink || state.isSeedingLinks || state.isReorderingLinks || state.links.length > 0;
@@ -2735,7 +2573,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     function renderLinks() {
-      clearLinkDragHints();
+      cancelLinkDrag();
 
       const orderedLinks = sortLinksByOrder(state.links);
       const socialLinks = orderedLinks.filter((link) => link.group === "social");
@@ -2761,7 +2599,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
-      const buildLinkItem = (link) => {
+      const buildLinkItem = (link, index, list) => {
         const item = document.createElement("div");
         item.className = `link-admin-item${isLinkHidden(link) ? " is-hidden" : ""}`;
         item.dataset.linkId = link.id;
@@ -2769,12 +2607,17 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         const handle = document.createElement("div");
         handle.className = "link-admin-handle";
-        handle.title = "Drag to reorder";
-        handle.setAttribute("aria-label", "Drag to reorder");
+        handle.tabIndex = 0;
+        handle.title = "Drag or use the arrow keys · Sort order " + link.sortOrder;
+        handle.setAttribute("role", "slider");
+        handle.setAttribute("aria-label", "Position of " + (link.title || "untitled link"));
+        handle.setAttribute("aria-orientation", "vertical");
+        handle.setAttribute("aria-valuemin", "1");
+        handle.setAttribute("aria-valuemax", String(list.length));
+        handle.setAttribute("aria-valuenow", String(index + 1));
+        handle.setAttribute("aria-valuetext", (index + 1) + " of " + list.length);
+        handle.setAttribute("aria-describedby", "link-order-help");
         handle.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6.5A1.5 1.5 0 1 1 7.5 5 1.5 1.5 0 0 1 9 6.5Zm0 5.5A1.5 1.5 0 1 1 7.5 10.5 1.5 1.5 0 0 1 9 12Zm0 5.5A1.5 1.5 0 1 1 7.5 16 1.5 1.5 0 0 1 9 17.5Zm8-11A1.5 1.5 0 1 1 15.5 5 1.5 1.5 0 0 1 17 6.5Zm0 5.5a1.5 1.5 0 1 1-1.5-1.5A1.5 1.5 0 0 1 17 12Zm0 5.5a1.5 1.5 0 1 1-1.5-1.5A1.5 1.5 0 0 1 17 17.5Z"/></svg>`;
-        handle.addEventListener("pointerdown", (event) => {
-          startLinkPointerDrag(event, link.id, item.dataset.linkGroup, item);
-        });
 
         const body = document.createElement("div");
         body.className = "link-admin-body";
@@ -2788,11 +2631,6 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         const badges = document.createElement("div");
         badges.className = "link-admin-meta";
-
-        const groupBadge = document.createElement("span");
-        groupBadge.className = "gig-admin-badge";
-        groupBadge.textContent = link.group === "social" ? "Social" : "Main";
-        badges.appendChild(groupBadge);
 
         const sectionName = getLinkSection(link);
         if (sectionName && link.group !== "social") {
@@ -2817,32 +2655,43 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         }
 
         top.appendChild(title);
-        top.appendChild(badges);
+        if (badges.childElementCount) top.appendChild(badges);
 
         const url = document.createElement("div");
         url.className = "link-admin-url";
         url.textContent = link.url || "-";
+        url.title = url.textContent;
 
         const description = document.createElement("div");
         description.className = "link-admin-description";
         description.textContent = [
-          getLinkSection(link) || "",
           link.imageUrl ? "Custom image" : "",
           link.kicker || "",
-          link.description || "",
-          `Order ${link.sortOrder}`
-        ].filter(Boolean).join(" | ");
+          link.description || ""
+        ].filter(Boolean).join(" · ");
+        description.title = description.textContent;
 
         const actions = document.createElement("div");
         actions.className = "link-admin-actions";
+        for (const up of [true, false]) {
+          const button = document.createElement("button");
+          button.type = "button";
+          button.className = "row-action link-step";
+          button.dataset.linkStep = up ? "ArrowUp" : "ArrowDown";
+          button.title = up ? "Move up" : "Move down";
+          button.setAttribute("aria-label", "Move " + title.textContent + (up ? " up" : " down"));
+          button.disabled = up ? index === 0 : index === list.length - 1;
+          button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="${up ? "M12 20V4m-7 7 7-7 7 7" : "M12 4v16m-7-7 7 7 7-7"}"/></svg>`;
+          actions.appendChild(button);
+        }
 
         const moveGroupButton = document.createElement("button");
         moveGroupButton.type = "button";
         moveGroupButton.className = "row-action";
-        moveGroupButton.textContent = link.group === "social" ? "To Main" : "To Social";
-        moveGroupButton.disabled = state.isReorderingLinks;
+        moveGroupButton.textContent = link.group === "social" ? "To featured" : "To social";
+        moveGroupButton.title = link.group === "social" ? "Move to featured links" : "Move to social profiles";
         moveGroupButton.addEventListener("click", () => {
-          moveLinkToGroup(link.id, link.group === "social" ? "main" : "social");
+          reorderLinks(link.id, link.group === "social" ? "main" : "social");
         });
 
         const editButton = document.createElement("button");
@@ -2858,15 +2707,12 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         body.appendChild(top);
         body.appendChild(url);
-        body.appendChild(description);
-        body.appendChild(actions);
-
-        item.appendChild(handle);
-        item.appendChild(body);
+        if (description.textContent) body.appendChild(description);
+        item.append(handle, body, actions);
         return item;
       };
 
-      const attachListDropTarget = (listElement, group, emptyMessage) => {
+      const renderLinkGroup = (listElement, group, emptyMessage) => {
         listElement.innerHTML = "";
 
         const linksForGroup = group === "social" ? socialLinks : mainLinks;
@@ -2875,13 +2721,13 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           return;
         }
 
-        linksForGroup.forEach((link) => {
-          listElement.appendChild(buildLinkItem(link));
+        linksForGroup.forEach((link, index) => {
+          listElement.appendChild(buildLinkItem(link, index, linksForGroup));
         });
       };
 
-      attachListDropTarget(elements.socialLinkList, "social", "No social links loaded yet.");
-      attachListDropTarget(elements.mainLinkList, "main", "No main links loaded yet.");
+      renderLinkGroup(elements.socialLinkList, "social", "No social links loaded yet.");
+      renderLinkGroup(elements.mainLinkList, "main", "No main links loaded yet.");
 
       syncLinkFormState();
       if (state.activePage === "links") {
@@ -5197,6 +5043,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     async function loadLinks() {
+      if (state.isReorderingLinks) return;
+      cancelLinkDrag();
       state.isLoadingLinks = true;
       syncRefreshButton();
       syncLinkFormState();
@@ -5323,7 +5171,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
     async function saveLink(event) {
       event.preventDefault();
-      if (state.isSavingLink || state.isSeedingLinks) {
+      if (state.isSavingLink || state.isSeedingLinks || state.isReorderingLinks) {
         return;
       }
 
@@ -5492,6 +5340,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         elements.linkEditError.textContent = "Could not update link. Check the browser console for details.";
       } finally {
         state.isUpdatingLink = false;
+        syncLinkFormState();
         syncLinkEditState();
       }
     }
@@ -6645,7 +6494,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       if (!elements.refreshButton) return;
       syncResetAnalyticsCacheButton();
       const busy = state.activePage === 'gigs' ? state.isLoadingGigs
-        : state.activePage === 'links' ? state.isLoadingLinks
+        : state.activePage === 'links' ? state.isLoadingLinks || state.isReorderingLinks
         : state.activePage === 'campaigns' ? state.isLoadingCampaign
         : state.activePage === 'email' ? (state.activeEmailView === 'address-book' ? state.isLoadingMailingList : state.isLoadingEmail || state.isLoadingEmailMessage)
         : state.isRefreshing;
@@ -7059,6 +6908,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
     }
 
     function hideDashboard(message = "") {
+      cancelLinkDrag();
       document.body.classList.remove("admin-signed-in");
       document.dispatchEvent(new Event('hae-admin-account-changing'));
       state.authUser = null;
@@ -7082,6 +6932,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
     let pageNavigationVersion = 0;
     function setActivePage(page) {
+      cancelLinkDrag();
       if (page !== 'analytics') liveAnalytics.stop();
       pageNavigationVersion++;
       closeMobileNav();

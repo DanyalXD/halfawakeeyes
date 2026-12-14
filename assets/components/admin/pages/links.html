@@ -63,9 +63,10 @@
               <span id="link-count">No links loaded</span>
             </div>
             <div class="manager-toolbar">
-              <div class="helper-copy">Edit, hide or drag links into the order you want.</div>
+              <div class="helper-copy" id="link-order-help">Drag the dots or use the arrows to reorder. Changes save automatically.</div>
               <button type="button" id="seed-links" class="btn ghost-button">Import Current Defaults</button>
             </div>
+            <div id="link-order-status" role="status"></div>
             <div class="link-admin-groups">
               <section class="link-admin-group">
                 <div class="link-admin-group-header">
@@ -83,7 +84,7 @@
                 <div class="link-admin-group-header">
                   <div>
                     <h4 class="link-admin-group-title">Featured links</h4>
-                    <p class="link-admin-group-copy">Featured destinations, organised into the sections you choose.</p>
+                    <p class="link-admin-group-copy">The public page keeps these links grouped by section.</p>
                   </div>
                   <span id="main-link-count" class="link-admin-group-meta">No main links</span>
                 </div>

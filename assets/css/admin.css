@@ -2937,11 +2937,6 @@
       transition: border-color 0.16s ease, background 0.16s ease;
     }
 
-    .link-admin-list.has-group-shell.is-drop-target {
-      border-color: rgba(224, 224, 224, 0.34);
-      background: rgba(224, 224, 224, 0.05);
-    }
-
     .campaign-preview {
       display: grid;
       gap: 0.8rem;
@@ -3336,19 +3331,6 @@
       opacity: 0.82;
       border-color: rgba(224, 224, 224, 0.22);
       background: rgba(224, 224, 224, 0.03);
-    }
-
-    .link-admin-item.is-dragging {
-      opacity: 0.44;
-      border-style: dashed;
-    }
-
-    .link-admin-item.drop-before {
-      box-shadow: inset 0 2px 0 rgba(224, 224, 224, 0.8);
-    }
-
-    .link-admin-item.drop-after {
-      box-shadow: inset 0 -2px 0 rgba(224, 224, 224, 0.8);
     }
 
     .link-admin-handle {
@@ -5437,26 +5419,6 @@
       .link-admin-list.has-group-shell {
         padding: 0.7rem;
         border-radius: 16px;
-      }
-
-      .link-admin-item {
-        grid-template-columns: 1fr;
-        gap: 0.65rem;
-        padding: 0.8rem;
-      }
-
-      .link-admin-handle {
-        width: 100%;
-        min-height: 34px;
-        border-radius: 10px;
-      }
-
-      .link-admin-actions {
-        justify-content: stretch;
-      }
-
-      .link-admin-actions .row-action {
-        width: 100%;
       }
 
       .details-grid {
