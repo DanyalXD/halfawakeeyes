@@ -43,7 +43,7 @@ main[id], section[id] { scroll-margin-top: 4.5rem; }
 }
 .hero-copy { position: relative; inset: auto; text-align: center; width: 100%; padding: 0 1rem clamp(2rem, 5vh, 5rem); }
 .hero .eyebrow { display: flex; justify-content: center; align-items: center; gap: 1.3em; margin-bottom: 1.8rem; text-shadow: 0 1px 4px #000; }
-.hero .eyebrow span { display: block; width: 2.5rem; height: 1px; background: currentColor; }
+.hero .eyebrow span { flex: none; width: .35em; height: .35em; border-radius: 50%; background: currentColor; }
 .hero h1 { justify-content: center; font-size: min(14vw, 22vh, 17rem); letter-spacing: -.018em; gap: .2em; text-shadow: 0 2px 24px #0006; }
 .hero-actions { justify-content: center; gap: 1rem; margin-top: clamp(1.5rem, 3.5vh, 3rem); }
 .hero-actions .button { min-width: 11rem; }
@@ -204,7 +204,6 @@ main[id], section[id] { scroll-margin-top: 4.5rem; }
   .hero-shade { background: linear-gradient(180deg,#000a,transparent 22%,transparent 33%,#000b 60%,#080808 98%); }
   .hero-copy { padding: 0 var(--gutter) max(2rem, 6svh); }
   .hero .eyebrow { font-size: clamp(.55rem, 2.6vw, .72rem); letter-spacing: .1em; gap: .75em; margin-bottom: 1.5rem; }
-  .hero .eyebrow span { width: 1.6rem; }
   .hero h1 { display: grid; grid-template-columns: auto auto; font-size: min(20vw, 7.2rem); gap: .05em .18em; line-height: .87; }
   .hero h1 span:last-child { grid-column: 1 / -1; }
   .hero-actions { gap: .75rem; max-width: 27rem; margin-inline: auto; }
