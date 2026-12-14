@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" /><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Half Awake Eyes | Smart Link</title>
   <meta name="description" content="Listen to the latest Half Awake Eyes release across all platforms." />
@@ -18,24 +18,19 @@
       var path = window.location.pathname || "";
       var isSlugPath = /\/smartlink\/[^/]+\/?$/i.test(path);
       var needsExtraParent = isSlugPath && /\/$/.test(path);
-      var baseHref = isSlugPath ? (needsExtraParent ? "../../" : "../") : "./";
+      var baseHref = needsExtraParent ? "../../" : (isSlugPath || /\/smartlink\/$/i.test(path) ? "../" : "./");
       document.write('<base href="' + baseHref + '">');
     })();
   </script>
   <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap"
-    rel="stylesheet"
-  />
-    <link rel="stylesheet" href="assets/css/theme.css?v=20260725-public-theme" />
-    <link rel="stylesheet" href="assets/css/smartlink-release.css?v=20260905-compact" />
+    <link rel="stylesheet" href="assets/css/theme.css?v=20261214-fans" />
+    <link rel="stylesheet" href="assets/css/smartlink-release.css?v=20261214-listen" />
     <link rel="stylesheet" data-hae-privacy-styles href="assets/css/privacy-controls.css?v=20261008-privacy-anchor">
     <script type="module" src="assets/js/privacy-controls.js?v=20261008-privacy-anchor"></script>
 </head>
 <body>
   <div class="page">
+    <header class="release-header"><a href="index.html">Half Awake Eyes</a><a href="links.html">All links ↗</a></header>
     <main id="campaign-layout" class="campaign-layout">
       <aside class="art-card">
         <img id="campaign-artwork" alt="" hidden />
@@ -75,7 +70,7 @@
           <form id="email-signup-form" class="signup-form">
             <label class="signup-label" for="email-signup-input">Email address</label>
             <div class="signup-row">
-              <input type="email" id="email-signup-input" class="signup-input" placeholder="Your email address" autocomplete="email" required />
+              <input maxlength="254" type="email" id="email-signup-input" class="signup-input" placeholder="Your email address" autocomplete="email" required />
               <button type="submit" id="email-signup-submit" class="signup-submit">Join</button>
             </div>
             <p class="signup-note">Unsubscribe anytime. <a href="privacy.html">Privacy policy</a></p>
@@ -106,6 +101,6 @@
   </div>
 
   <script src="assets/js/current-year.js"></script>
-  <script type="module" src="assets/js/smartlink.js?v=20261008-privacy-anchor"></script>
+  <script type="module" src="assets/js/smartlink.js?v=20261214-listen"></script>
 </body>
 </html>

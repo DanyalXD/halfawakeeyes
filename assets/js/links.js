@@ -1,3 +1,4 @@
+import { ticketDestination } from './show-listings.js';
 import { canBuyTickets, normalizeGigDetails } from './gig-tools.js';
 import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCopy } from './links-presentation.js';
         import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
@@ -43,7 +44,8 @@ import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCop
             pagePath,
             pageName,
             isDisabled: isLocal,
-            getContext: () => ({                campaign,
+            getContext: () => ({
+                campaign,
                 source,
                 medium,
                 section: "links"
@@ -52,7 +54,7 @@ import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCop
         const { submitEmailSignup } = createEmailSignupService({
             db,
             doc,
-            setDoc,
+            setDoc, serverTimestamp,
             getContext: () => ({
                 pageName,
                 pagePath,
@@ -112,7 +114,7 @@ import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCop
                 event: String(gig?.event || "").trim(),
                 venue: String(gig?.venue || "").trim(),
                 city: String(gig?.city || "").trim(),
-                ticketUrl: normalizePublicUrl(gig?.ticketUrl),
+                ticketUrl: ticketDestination({ ticketUrl: gig?.ticketUrl }),
                 ...normalizeGigDetails(gig),
                 imageUrl: normalizeImageUrl(gig?.imageUrl),
                 hideFromLinks
@@ -159,7 +161,7 @@ import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCop
                 return "";
             }
 
-            return dateOnly.toLocaleDateString("en-US", {
+            return dateOnly.toLocaleDateString("en-GB", {
                 year: "numeric",
                 month: "long",
                 day: "numeric"
@@ -512,8 +514,7 @@ import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCop
             const links = Array.isArray(payload?.links)
                 ? payload.links.map((link, index) => normalizeManagedLink(link, (index + 1) * 10))
                 : [];
-            const today = new Date();
-            today.setHours(0, 0, 0, 0);
+            const today = getGigDateOnly(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date()));
             const gigTicketLinks = (Array.isArray(payload?.gigs) ? payload.gigs : [])
                 .map((gig, index) => normalizeGigEntry(gig, String(gig?.id || `gig-${index + 1}`)))
                 .filter((gig) => !isGigHiddenFromLinks(gig) && hasGigTicketLink(gig))
@@ -610,8 +611,7 @@ import { destinationKey, isSocialProfile, sectionPriority, sectionLabel, linkCop
                     setEmailSignupStatus("Thanks, you’re on the list.", "is-success");
                     emailSignupForm.reset();
                 } catch (error) {
-                    console.error("Email signup failed:", error);
-                    setEmailSignupStatus("We couldn’t save your signup. Please try again in a moment.", "is-error");
+                    setEmailSignupStatus("We couldn’t add that address. If you’ve joined before, no further action is needed.", "is-error");
                 } finally {
                     emailSignupSubmit.disabled = false;
                     emailSignupSubmit.textContent = "Join the list";

@@ -1,4 +1,22 @@
+Options -Indexes
 RewriteEngine On
+
+# This checkout also contains development tools, Firebase config and local logs.
+RewriteRule "(^|/)\.(?!well-known(?:/|$))" - [F,NC]
+RewriteRule "^(?:functions|scripts|artifacts|graphify-out|node_modules)(?:/|$)" - [F,NC]
+RewriteRule "(?:\.(?:log|ps1|rules|bak|sql)|^(?:firebase|firestore)(?:\.[^/]*)?\.json)$" - [F,NC]
+
+<IfModule mod_headers.c>
+  <FilesMatch "[.](?:woff2|ttf|otf|webp|png|jpg|jpeg|ico)$">
+    Header set Cache-Control "public, max-age=604800"
+  </FilesMatch>
+  <FilesMatch "[.](?:css|js)$">
+    Header set Cache-Control "public, max-age=0, must-revalidate"
+  </FilesMatch>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+  Header always set Content-Security-Policy "object-src 'none'; base-uri 'self'; frame-ancestors 'self'"
+</IfModule>
 
 RewriteRule ^smartlink/?$ smartlink.html [L,NC]
 RewriteRule ^smartlink/[^/]+/?$ smartlink.html [L,NC]

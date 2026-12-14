@@ -1,4 +1,32 @@
 @font-face {
+  font-family: "Oswald";
+  src: url("../fonts/oswald-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20BF;
+}
+@font-face {
+  font-family: "Oswald";
+  src: url("../fonts/oswald-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 700;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-ext-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0100-02AF, U+1E00-1EFF, U+20A0-20BF;
+}
+@font-face {
+  font-family: "Source Sans 3";
+  src: url("../fonts/source-sans-3-latin-wght-normal.woff2") format("woff2");
+  font-weight: 200 900;
+  font-display: swap;
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+}
+@font-face {
   font-family: Roabla;
   src:
     url("../fonts/Roabla-DemoVersion-Regular.ttf") format("truetype"),
@@ -29,3 +57,23 @@
 @media (prefers-reduced-motion: reduce) {
   .site-header .nav-toggle span { transition: none; }
 }
+
+.share-action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: .5rem .25rem;
+  min-height: 44px;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: 500 .8rem/1.4 var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+  cursor: pointer;
+}
+.share-action::before { content: "↑"; font-size: 1.1rem; margin-right: .55rem; }
+.share-action:hover { text-decoration: underline; text-underline-offset: .3rem; }
+.share-action:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.share-url { font: inherit; width: min(100%, 14rem); min-width: 0; padding: .4rem; }
+.show-countdown { font: 500 .8rem/1.4 var(--font-label); letter-spacing: .09em; text-transform: uppercase; }

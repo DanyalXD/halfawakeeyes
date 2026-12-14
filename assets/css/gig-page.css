@@ -73,3 +73,23 @@ body[data-poster-theme="matched"] .gig-sticky-action { border-top-color: var(--g
   body[data-poster-theme="matched"] .gig-page { padding-top: 20px; }
   body[data-poster-theme="matched"] .gig-heading h1 { font-size: 26px; }
 }
+
+/* Keep the artwork's custom palette, with the same hierarchy as Live Dates. */
+.gig-heading .share-action { margin-top: .7rem; color: var(--gig-text, var(--paper)); }
+body[data-poster-theme] .gig-heading h1 {
+  color: var(--gig-heading, var(--paper)); font: 400 clamp(2.5rem, 5.6vw, 5.5rem)/1 var(--font-display);
+  text-transform: uppercase; text-wrap: balance; overflow-wrap: anywhere;
+}
+body[data-poster-theme] .gig-heading .eyebrow { font: 400 .8rem var(--font-label); text-transform: uppercase; letter-spacing: .15em; margin-bottom: 1.25rem; }
+body[data-poster-theme] .gig-date { color: var(--gig-text, var(--paper)); font-size: 1.25rem; }
+body[data-poster-theme] :is(.gig-actions,.gig-sticky-action) .button {
+  color: var(--gig-button-text,var(--ink)); border-radius: 0; font: 500 .88rem var(--font-label);
+  text-transform: uppercase; letter-spacing: .12em;
+}
+body[data-poster-theme="matched"] :is(.gig-actions,.gig-sticky-action) .button:hover { color: var(--gig-background); background: var(--gig-text); }
+@media (min-width: 850px) {
+  .gig-page { display: grid; align-items: center; padding: clamp(3rem,6vw,7rem) 6vw; }
+  .gig-content:has(.gig-heading) { width: min(100%, 1140px); display: grid; grid-template-columns: minmax(0,1fr) minmax(0,1fr); align-items: center; gap: 6vw; }
+  body[data-poster-theme] .gig-heading { padding: 0; }
+  .gig-artwork { max-height: 70vh; }
+}

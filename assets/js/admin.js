@@ -4,11 +4,11 @@ import { setupNotificationBell, waitForNotificationPage } from './admin-notifica
 import { renderAnalyticsInsights, matchesAnalyticsReport, matchesAnalyticsSource, setAnalyticsSubview } from './analytics-insights.js?v=20261008-privacy-anchor';
 import { filterMailingContacts } from './newsletter-templates.js';
 import { saveCampaignDocuments } from './campaign-store.js';
-import { setupAdminLayout, setAdminPagePresentation } from './admin-layout.js?v=20261008-tickets-page';
+import { setupAdminLayout, setAdminPagePresentation } from './admin-layout.js?v=20261214-workspace';
 import { mountGigTools, readGigTools, fillGigTools, setupAdminTools } from './admin-tools.js?v=20260916-poster-palette';
 import { normalizeGigDetails } from './gig-tools.js';
 import { normalizePosterTheme } from './poster-theme.js?v=20260916-palette';
-import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20261008-tickets-page';
+import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20261214-workspace';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, limit, onSnapshot, query, runTransaction, writeBatch, setDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -1791,7 +1791,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
     function syncLoginButton(isBusy = false) {
       elements.loginSubmit.disabled = isBusy;
-      elements.loginSubmit.textContent = isBusy ? "Signing In..." : "Sign In";
+      elements.loginSubmit.textContent = isBusy ? "Signing in…" : "Sign in";
     }
 
     function syncSignOutButton(isBusy = false) {
@@ -6432,6 +6432,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
           ? isAnalyticsPage && link.dataset.collection === state.currentCollection
           : link.dataset.page === state.activePage;
         link.classList.toggle("active", isActive);
+        if (isActive) link.setAttribute("aria-current", "page");
+        else link.removeAttribute("aria-current");
       });
 
       if (['overview', 'homepage', 'store', 'sumup'].includes(state.activePage)) {
@@ -6496,13 +6498,23 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         && isMobileNavViewport()
         && elements.dashboard.style.display === "grid";
 
+      const wasOpen = elements.dashboard.classList.contains("is-mobile-nav-open");
       elements.dashboard.classList.toggle("is-mobile-nav-open", shouldShowOpenState);
       elements.mobileNavToggle.setAttribute("aria-expanded", shouldShowOpenState ? "true" : "false");
       elements.mobileNavToggle.setAttribute("aria-label", shouldShowOpenState ? "Close dashboard menu" : "Open dashboard menu");
 
       if (elements.dashboardRail) {
         const shouldHideRail = isMobileNavViewport() && !shouldShowOpenState;
+        const content = elements.dashboard.querySelector(".dashboard-content");
+        content.inert = shouldShowOpenState;
+        if (wasOpen && shouldHideRail) {
+          const opener = elements.mobileNavToggle.getClientRects().length
+            ? elements.mobileNavToggle : document.getElementById("email-mobile-dashboard-menu");
+          opener?.focus({preventScroll:true});
+        }
+        elements.dashboardRail.inert = shouldHideRail;
         elements.dashboardRail.setAttribute("aria-hidden", shouldHideRail ? "true" : "false");
+        if (!wasOpen && shouldShowOpenState) elements.dashboardRail.querySelector(".nav-link.active")?.focus();
       }
     }
 
@@ -7348,6 +7360,7 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         toggleMobileNav();
       });
 
+      document.getElementById("mobile-nav-close").addEventListener("click", closeMobileNav);
       elements.mobileNavScrim.addEventListener("click", () => {
         closeMobileNav();
       });

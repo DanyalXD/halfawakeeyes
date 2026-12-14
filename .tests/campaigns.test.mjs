@@ -79,8 +79,37 @@ test('refresh cannot overwrite a dirty campaign draft', async () => {
   await context.loadCampaign(); // No UI or Firestore dependencies should be touched.
   assert.equal(context.state.isLoadingCampaign, undefined);
 });
-test('Firebase serves both campaign address formats', () => {
-  const config = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+test('GitHub Pages preserves campaign paths, attribution and fragments', () => {
+  const html = fs.readFileSync('404.html','utf8');
+  const routing = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const pathname of ['/smartlink', '/smartlink/', '/smartlink/ep', '/smartlink/ep/']) {
+    let target;
+    const location = {pathname, search:'?campaign=old&utm_source=poster',hash:'#listen',replace:url=>{target=url;}};
+    vm.runInNewContext(routing, {window:{location},URLSearchParams});
+    const slug = pathname.includes('/ep') ? 'ep' : 'old';
+    assert.equal(target, '/smartlink.html?campaign='+slug+'&utm_source=poster#listen');
+  }
+});
+test('Apache routes the listing and release slugs to the smart link page', () => {
+  const rules = fs.readFileSync('.htaccess','utf8').split(/\r?\n/)
+    .filter(line=>line.startsWith('RewriteRule ') && line.includes(' smartlink.html '))
+    .map(line=>new RegExp(line.split(' ')[1]));
+  for (const path of ['smartlink','smartlink/','smartlink/ep','smartlink/ep/']) {
+    assert.ok(rules.some(pattern=>pattern.test(path)));
+  }
+});
+test('smart link assets resolve from the site root with or without a trailing slash', () => {
+  const html = fs.readFileSync('smartlink.html', 'utf8');
+  const script = html.match(/<script>([\s\S]*?)<\/script>/)[1];
+  for (const path of ['smartlink.html', 'smartlink', 'smartlink/', 'smartlink/ep', 'smartlink/ep/']) {
+    const location = new URL(path, 'https://example.test/HAE/');
+    let markup;
+    vm.runInNewContext(script, {window:{location}, document:{write:value=>{markup=value;}}});
+    assert.equal(new URL(markup.match(/href="([^"]+)"/)[1], location).pathname, '/HAE/');
+  }
+});
+const config = JSON.parse(fs.readFileSync('firebase.json', 'utf8'));
+test('Firebase serves both campaign address formats', {skip: !config.hosting && 'Firebase Hosting is not configured'}, () => {
   for (const path of ['/smartlink', '/smartlink/**']) assert.ok(config.hosting.rewrites.some(r => r.source === path && r.destination === '/smartlink.html'));
 });
 

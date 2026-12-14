@@ -126,9 +126,28 @@ service cloud.firestore {
     }
 
     match /mailing-list-signups/{docId} {
-      allow create: if !request.resource.data.keys().hasAny(['unsubscribed', 'unsubscribedAt']);
-      allow update: if isAdmin() || !request.resource.data.diff(resource.data).affectedKeys().hasAny(['unsubscribed', 'unsubscribedAt']);
-      allow read, delete: if isAdmin();
+      function validSignup(d) {
+        return d.keys().hasOnly(['email', 'sourcePage', 'pagePath', 'campaign', 'campaignSlug',
+            'source', 'medium', 'referrer', 'signupLabel', 'signupCount', 'createdAt', 'updatedAt'])
+          && d.email is string && d.email == docId && d.email.size() <= 254
+          && d.email == d.email.lower() && d.email.matches('[^@/\\s]+@[^@/\\s]+[.][^@/\\s]+')
+          && d.signupCount is int && d.signupCount == 1
+          && d.createdAt is timestamp && d.updatedAt == d.createdAt
+          && d.createdAt >= request.time - duration.value(10, 'm')
+          && d.createdAt <= request.time + duration.value(10, 'm')
+          && d.sourcePage is string && d.sourcePage.size() <= 80
+          && d.pagePath is string && d.pagePath.size() <= 200
+          && d.campaign is string && d.campaign.size() <= 160
+          && d.campaignSlug is string && d.campaignSlug.size() <= 160
+          && d.source is string && d.source.size() <= 80
+          && d.medium is string && d.medium.size() <= 80
+          && d.referrer is string && d.referrer.size() <= 255
+          && d.referrer.matches('(|https?://[a-zA-Z0-9.-]+)')
+          && d.signupLabel is string && d.signupLabel.size() <= 80;
+      }
+      // Public forms can submit one record, never edit a contact or reverse an opt-out.
+      allow create: if isAdmin() || validSignup(request.resource.data);
+      allow read, update, delete: if isAdmin();
     }
 
     match /admin-notification-settings/{adminEmail} {

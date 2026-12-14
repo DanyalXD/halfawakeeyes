@@ -42,3 +42,18 @@ test('content rendering uses text and updates music, artwork and shop destinatio
   assert.equal(streaming[0].href, 'https://open.spotify.com/album/NewAlbum123');
   assert.ok(merch.every(a => a.href === homeDefaults.merchUrl));
 });
+
+test('the studio list only appears for the debut EP and the record sleeve uses the current artwork', () => {
+  const tracks = {};
+  const sleeve = {};
+  const root = {
+    querySelector: selector => ({ '#ep-tracks': tracks, '.release-feature .sleeve img': sleeve })[selector],
+    querySelectorAll: () => []
+  };
+  applyHomeContent({ spotify: homeDefaults.spotify + '?si=test' }, root);
+  assert.equal(tracks.hidden, false);
+  assert.equal(sleeve.src, homeDefaults.releaseArtwork);
+  applyHomeContent({ spotify: 'https://open.spotify.com/album/NewAlbum123', releaseArtwork: 'assets/images/other.jpg' }, root);
+  assert.equal(tracks.hidden, true);
+  assert.equal(sleeve.src, 'assets/images/other.jpg');
+});

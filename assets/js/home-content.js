@@ -35,16 +35,25 @@ export function validateHomeContent(input) {
 export function applyHomeContent(input, root = document) {
   const data = validateHomeContent({ ...homeDefaults, ...input });
   const text = (selector, value) => { const el = root.querySelector(selector); if (el) el.textContent = value; };
+  // The studio list belongs to the debut EP only.
+  const list = root.querySelector('#ep-tracks');
+  if (list) list.hidden = new URL(data.spotify).pathname !== new URL(homeDefaults.spotify).pathname;
+  const apple = root.querySelector('.streaming-links a[href*="music.apple.com"]');
+  if (apple) apple.href = list?.hidden ? 'https://music.apple.com/gb/artist/half-awake-eyes/1757041838' : 'https://music.apple.com/gb/album/half-awake-eyes/1876301620';
   text('#music-title', data.releaseTitle);
   text('.release-copy > p:not(.eyebrow)', data.releaseDescription);
   text('.first-listen strong', data.firstTrack);
-  text('.merch-copy h2', data.merchTitle);
+  text('.merch-item h3', data.merchTitle);
   text('.merch-price', data.merchPrice);
-  text('.merch-price + p', data.merchAvailability);
-  for (const [selector, src, alt] of [['.release-feature > img', data.releaseArtwork, `${data.releaseTitle} artwork`], ['.merch-product img', data.merchImage, data.merchTitle]]) {
+  text('.merch-note', data.merchAvailability);
+  for (const [selector, src, alt] of [['.release-feature .sleeve img', data.releaseArtwork, `${data.releaseTitle} artwork`], ['.merch-photo img', data.merchImage, data.merchTitle]]) {
     const img = root.querySelector(selector); if (img) { img.src = src; img.alt = alt; }
   }
   ['spotify', 'bandcamp', 'youtube'].forEach((key, index) => { const a = root.querySelectorAll('.streaming-links a')[index]; if (a) a.href = data[key]; });
-  root.querySelectorAll('.merch a').forEach(a => a.href = data.merchUrl);
-  root.querySelector('.merch-product')?.setAttribute('aria-label', `Shop ${data.merchTitle}`);
+  root.querySelectorAll('a.merch-item').forEach(a => a.href = data.merchUrl);
+  const photo = root.querySelector('.merch-photo');
+  if (photo) {
+    photo.href = data.merchImage;
+    photo.setAttribute('aria-label', 'Enlarge ' + data.merchTitle);
+  }
 }

@@ -1,3 +1,4 @@
+import { overviewMarkup, setupOverview } from './admin-overview.js?v=20261214-workspace';
 import { homeDefaults, validateHomeContent, safeContentUrl } from './home-content.js';
 import { canBuyTickets, gigDetailLabel } from './gig-tools.js';
 import { mountStore, setupStore } from './admin-store.js?v=20261005-sumup-collapse';
@@ -15,6 +16,20 @@ export function mountWorkflows() {
   nav.insertAdjacentHTML('afterbegin', '<li class="nav-item"><a class="nav-link tab-label" href="#" data-page="overview">Overview</a></li>');
   nav.insertAdjacentHTML('beforeend', '<li class="nav-item"><a class="nav-link tab-label" href="#" data-page="homepage">Homepage</a></li>');
   mountStore();
+  // Reuse the registered links so page routing and unsaved-change handling stay intact.
+  const groups = [
+    ['Workspace', ['overview', 'analytics', 'email']],
+    ['Shows & sales', ['gigs', 'ticket-tracker', 'sumup']],
+    ['Website', ['homepage', 'links', 'campaigns', 'store']]
+  ];
+  for (const [title, pages] of groups) {
+    const label = document.createElement('li');
+    label.className = 'nav-category';
+    label.textContent = title;
+    nav.append(label);
+    for (const page of pages) nav.append(nav.querySelector('[data-page="' + page + '"]').parentElement);
+  }
+  nav.append(nav.querySelector('[data-page="settings"]').parentElement);
   const icons = {
     'ticket-tracker': '<path d="M3 6h18v4a2 2 0 0 0 0 4v4H3v-4a2 2 0 0 0 0-4zM15 6v12"/>',
     sumup: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M3 10h18M7 15h3"/>',
@@ -32,11 +47,7 @@ export function mountWorkflows() {
     link.insertAdjacentHTML('afterbegin', `<svg class="admin-nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${icons[link.dataset.page] || ''}</svg>`);
   });
   document.querySelector('.dashboard-content').insertAdjacentHTML('beforeend', `
-    <div id="overview-page" class="dashboard-page">
-      <div class="summary-panel"><h2>Overview</h2><p>A quick look at your shows, audience and inbox.</p><p id="overview-status" role="status"></p></div>
-      <div id="overview-cards" class="workflow-grid"></div>
-      <div class="manager-card"><h3>Quick actions</h3><div class="workflow-actions"><button type="button" class="btn btn-accent" data-workflow-page="gigs">Manage gigs</button><button type="button" class="btn ghost-button" data-workflow-page="homepage">Edit homepage</button><button type="button" class="btn ghost-button" data-workflow-page="email">Open email</button><a class="btn ghost-button" href="./" target="_blank" rel="noopener">View site ↗</a></div></div>
-    </div>
+    ${overviewMarkup(icons)}
     <div id="homepage-page" class="dashboard-page">
       <div class="summary-panel"><h2>Homepage</h2><p>Update the featured release and merch. Publishing changes the public homepage.</p></div>
       <form id="homepage-form" class="manager-card"><div class="workflow-grid">${Object.entries(fields).map(([key, label]) => `<label>${label}${["releaseDescription", "merchAvailability"].includes(key) ? `<textarea class="form-control" name="${key}" rows="3" maxlength="600" required>${escape(homeDefaults[key])}</textarea>` : `<input class="form-control" name="${key}" maxlength="600" required value="${escape(homeDefaults[key])}">`}</label>`).join('')}</div>
@@ -46,9 +57,9 @@ export function mountWorkflows() {
 }
 
 export function setupWorkflows(api) {
-  const { state, db, doc, getDoc, getDocs, collection, query, where, setDoc, updateDoc, setActivePage, callAdminEmailFunction, normalizeEmailMessage } = api;
+  const { state, db, doc, getDoc, setDoc, updateDoc, setActivePage, callAdminEmailFunction } = api;
   const dirty = new Set();
-  let overviewLoading = false;
+  const loadOverview = setupOverview(api);
   let homeLoaded = false;
   let homeBusy = false;
   for (const kind of ['gigs', 'links']) {
@@ -123,37 +134,6 @@ export function setupWorkflows(api) {
     });
   }
   ['gig-edit-dialog', 'link-edit-dialog'].forEach(id => $(id).addEventListener('cancel', event => { if (!allowClose(id.replace('-dialog', '-form'))) event.preventDefault(); }));
-
-  async function loadOverview() {
-    if (overviewLoading) return;
-    overviewLoading = true;
-    $('overview-status').textContent = 'Loading overview…';
-    const since = new Date(Date.now() - 7 * 86400000);
-    const results = await Promise.allSettled([
-      getDocs(collection(db, 'gigs')),
-      getDocs(collection(db, 'mailing-list-signups')),
-      callAdminEmailFunction('getAdminAnalytics'),
-      callAdminEmailFunction('listInboxMessages', { limit: 25, folder: 'inbox', search: '' })
-    ]);
-    if (!state.authUser) { overviewLoading = false; return; }
-    const rows = i => results[i].status === 'fulfilled' ? results[i].value.docs.map(d => ({ ...d.data(), id: d.id })) : null;
-    const gigs = rows(0); const signups = rows(1); const logs = results[2].status === 'fulfilled' ? results[2].value.entries || [] : null;
-    const today = new Date(); today.setHours(0,0,0,0);
-    const upcoming = gigs?.filter(g => g.id !== 'public-index' && String(g.hideFromLinks).toLowerCase() !== 'true' && new Date(`${g.date}T00:00:00`) >= today).sort((a,b) => a.date.localeCompare(b.date));
-    const recent = signups?.filter(s => new Date(s.createdAt?.toDate ? s.createdAt.toDate() : s.createdAt) >= since).length;
-    const messages = results[3].status === 'fulfilled' ? (results[3].value.messages || []).map(normalizeEmailMessage) : null;
-    const clicks = logs?.filter(l=>l.kind==='total' && new Date(l.timestamp)>=since).reduce((n,l)=>n+(l.tickets || 0),0);
-    const card = (label, value, note) => `<article class="manager-card"><p class="eyebrow">${escape(label)}</p><h3>${escape(value)}</h3><p>${escape(note)}</p></article>`;
-    $('overview-cards').innerHTML = [
-      card('Next public show', gigs ? upcoming[0]?.event || 'No upcoming shows' : 'Unavailable', upcoming?.[0] ? `${upcoming[0].date} · ${[upcoming[0].venue,upcoming[0].city].filter(Boolean).join(', ')}` : 'Manage dates in Gigs'),
-      card('New signups · 7 days', recent ?? 'Unavailable', signups ? `${signups.filter(s => !s.unsubscribed).length} active contacts in total` : 'Could not load mailing list'),
-      card('Ticket clicks · 7 days', clicks ?? 'Unavailable', 'Tracked ticket-labelled clicks; not ticket sales'),
-      card('Unread email', messages ? messages.filter(m => m.unread).length : 'Unavailable', 'Among the latest 25 inbox messages')
-    ].join('');
-    $('overview-status').textContent = results.some(r => r.status === 'rejected') ? 'Some sections could not load. Refresh to try again.' : `Updated ${new Date().toLocaleTimeString()}`;
-    overviewLoading = false;
-    if (state.activePage === "overview") api.updateHeroMeta(new Date().toLocaleString());
-  }
 
   async function loadHomepage() {
     if (homeBusy || dirty.has('homepage-form')) return;

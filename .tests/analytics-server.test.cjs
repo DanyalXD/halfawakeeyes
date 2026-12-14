@@ -59,12 +59,25 @@ test('weekly traffic API reads totals and aggregates signup counts without perso
 });
 
 test('overview requests aggregate totals and cannot fall back to raw browsing records',async()=>{
- const source=fs.readFileSync('assets/js/admin-workflows.js','utf8');
- const start=source.indexOf('  async function loadOverview()'),end=source.indexOf('  async function loadHomepage()',start);
- const elements={'overview-status':{},'overview-cards':{}},reads=[];
- const context=vm.createContext({overviewLoading:false,state:{authUser:{},activePage:'overview'},$:id=>elements[id],Date,Promise,escape:String,normalizeEmailMessage:x=>x,api:{updateHeroMeta(){}},
+ const source=fs.readFileSync('assets/js/admin-overview.js','utf8')
+   .replace(/^import .*;$/gm,'').replace(/export function /g,'function ');
+ const elements={},reads=[];
+ const node=()=>({append(){},replaceChildren(){},setAttribute(){},addEventListener(){},style:{setProperty(){}}});
+ const document={getElementById:id=>elements[id]??=node(),addEventListener(){},createElement:node};
+ document.getElementById('traffic-metric').value='views';
+ const context=vm.createContext({document,Date,Promise,upcomingShows:()=>[]});
+ vm.runInContext(source,context);
+ const load=context.setupOverview({state:{authUser:{},activePage:'overview'},normalizeEmailMessage:x=>x,updateHeroMeta(){},
  collection:(_db,name)=>name,db:{},getDocs:async name=>{reads.push(name);assert.ok(['gigs','mailing-list-signups'].includes(name));return {docs:[]};},
  callAdminEmailFunction:async name=>name==='getAdminAnalytics'?{entries:[{kind:'total',timestamp:new Date(Date.now()-86400000).toISOString(),tickets:7},{kind:'page',timestamp:new Date().toISOString(),tickets:7}]}:{messages:[]}});
- vm.runInContext(source.slice(start,end),context);await context.loadOverview();
- assert.match(elements['overview-cards'].innerHTML,/Ticket clicks[\s\S]*?<h3>7<\/h3>/);assert.deepEqual(reads,['gigs','mailing-list-signups']);
+ await load();
+ assert.equal(elements['overview-tickets'].textContent,'7');
+ assert.deepEqual(reads,['gigs','mailing-list-signups']);
+ const week=context.weeklyActivity([
+   {kind:'total',timestamp:'2026-12-07T00:00:00Z',tickets:40},
+   {kind:'total',timestamp:'2026-12-08T00:00:00Z',tickets:4},
+   {kind:'source',timestamp:'2026-12-08T00:00:00Z',tickets:4},
+   {kind:'total',timestamp:'2026-12-14T00:00:00Z',tickets:12}
+ ],new Date('2026-12-14T20:00:00Z'));
+ assert.deepEqual(Array.from(week,d=>d.tickets),[4,0,0,0,0,0,12]);
 });

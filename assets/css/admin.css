@@ -1,20 +1,27 @@
+/* Control Room palette shared by the dashboard, editors and sign-in. */
 :root {
-      --bg: #0d0d0d;
-      --bg-elevated: #141414;
-      --bg-panel: rgba(255, 255, 255, 0.03);
-      --line: rgba(255, 255, 255, 0.09);
-      --line-strong: rgba(255, 255, 255, 0.18);
-      --text: #ece8e1;
-      --muted: #a9a39b;
-      --accent: #8f948e;
-      --accent-strong: #c8cfc7;
-      --chip: rgba(143, 148, 142, 0.14);
-      --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
-      --card-blue: #8f948e;
-      --card-green: #a7b1a4;
-      --card-gold: #c7b39a;
-      --card-rose: #b69d97;
-    }
+  --bg: #0b0b0b;
+  --rail: #101010;
+  --field: #0f0f0f;
+  --bg-elevated: #171717;
+  --bg-panel: #1e1e1e;
+  --hover: #242424;
+  --tint: #303030;
+  --line: #303030;
+  --line-strong: #535353;
+  --text: #f4f4f4;
+  --label: #cecece;
+  --muted: #ababab;
+  --accent: #e8e8e8;
+  --accent-strong: #ffffff;
+  --on-accent: #101010;
+  --chart: #909090;
+  --chip: var(--tint);
+  --danger: #ffb0b0;
+  --danger-bg: #331e1e;
+  --danger-line: #a65c5c;
+  --shadow: 0 24px 60px rgba(0, 0, 0, 0.32);
+}
 
     @font-face {
       font-family: "Roabla";
@@ -35,7 +42,7 @@
       font-family: "Source Sans Pro", sans-serif;
       color: var(--text);
       background:
-        radial-gradient(circle at top, rgba(143, 148, 142, 0.15), transparent 30%),
+        radial-gradient(circle at top, rgba(224, 224, 224, 0.15), transparent 30%),
         linear-gradient(180deg, #111 0%, #0d0d0d 45%, #080808 100%);
     }
 
@@ -72,7 +79,7 @@
       border: 1px solid var(--line);
       border-radius: 28px;
       background:
-        radial-gradient(circle at right top, rgba(143, 148, 142, 0.12), transparent 26%),
+        radial-gradient(circle at right top, rgba(224, 224, 224, 0.12), transparent 26%),
         linear-gradient(135deg, rgba(255, 255, 255, 0.05), rgba(255, 255, 255, 0.02));
       box-shadow: var(--shadow);
       margin-bottom: 1.5rem;
@@ -98,7 +105,7 @@
       height: 0.55rem;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 16px rgba(143, 148, 142, 0.8);
+      box-shadow: 0 0 16px rgba(224, 224, 224, 0.8);
     }
 
     .hero h1 {
@@ -190,12 +197,12 @@
     .form-select:focus {
       background: rgba(255, 255, 255, 0.06);
       border-color: var(--accent);
-      box-shadow: 0 0 0 0.25rem rgba(143, 148, 142, 0.16);
+      box-shadow: 0 0 0 0.25rem rgba(224, 224, 224, 0.16);
       color: var(--text);
     }
 
     .form-control::placeholder {
-      color: #8a867f;
+      color: var(--muted);
     }
 
     .btn-accent {
@@ -285,10 +292,10 @@
       width: 50px;
       height: 50px;
       border-radius: 15px;
-      border: 1px solid rgba(143, 148, 142, 0.22);
+      border: 1px solid rgba(224, 224, 224, 0.22);
       background:
         radial-gradient(circle at 30% 28%, rgba(255, 255, 255, 0.18), transparent 42%),
-        linear-gradient(135deg, rgba(143, 148, 142, 0.34), rgba(225, 210, 190, 0.16));
+        linear-gradient(135deg, rgba(224, 224, 224, 0.34), rgba(224, 224, 224, 0.16));
       color: var(--accent-strong);
       display: grid;
       place-items: center;
@@ -369,9 +376,9 @@
     }
 
     .nav-tabs .nav-link.active {
-      background: linear-gradient(135deg, rgba(143, 148, 142, 0.18), rgba(143, 148, 142, 0.07));
+      background: linear-gradient(135deg, rgba(224, 224, 224, 0.18), rgba(224, 224, 224, 0.07));
       color: var(--accent-strong);
-      border-color: rgba(143, 148, 142, 0.28);
+      border-color: rgba(224, 224, 224, 0.28);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06);
     }
 
@@ -395,21 +402,21 @@
       padding: 0;
       border: 0;
       background: transparent;
-      color: rgba(212, 203, 188, 0.62);
+      color: var(--muted);
       font-size: 0.73rem;
       font-weight: 600;
       letter-spacing: 0.05em;
       text-transform: uppercase;
       text-decoration: underline;
-      text-decoration-color: rgba(212, 203, 188, 0.24);
+      text-decoration-color: rgba(224, 224, 224, 0.24);
       text-underline-offset: 0.18rem;
       transition: color 160ms ease, text-decoration-color 160ms ease, opacity 160ms ease;
     }
 
     .cache-reset-button:hover,
     .cache-reset-button:focus-visible {
-      color: rgba(246, 237, 223, 0.88);
-      text-decoration-color: rgba(246, 237, 223, 0.45);
+      color: rgba(224, 224, 224, 0.88);
+      text-decoration-color: rgba(224, 224, 224, 0.45);
     }
 
     .cache-reset-button:disabled {
@@ -557,9 +564,8 @@
     }
 
     .stat-card {
-      --stat-accent: var(--card-blue);
-      --stat-soft: rgba(143, 148, 142, 0.16);
-      --stat-glow: rgba(143, 148, 142, 0.42);
+      --stat-accent: var(--accent);
+      --stat-soft: var(--tint);
       position: relative;
       display: flex;
       flex-direction: column;
@@ -574,31 +580,12 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.03);
     }
 
-    .stat-card:nth-child(4n + 2) {
-      --stat-accent: var(--card-green);
-      --stat-soft: rgba(167, 177, 164, 0.16);
-      --stat-glow: rgba(167, 177, 164, 0.36);
-    }
-
-    .stat-card:nth-child(4n + 3) {
-      --stat-accent: var(--card-gold);
-      --stat-soft: rgba(199, 179, 154, 0.16);
-      --stat-glow: rgba(199, 179, 154, 0.36);
-    }
-
-    .stat-card:nth-child(4n + 4) {
-      --stat-accent: var(--card-rose);
-      --stat-soft: rgba(182, 157, 151, 0.15);
-      --stat-glow: rgba(182, 157, 151, 0.38);
-    }
-
     .stat-card::before {
       content: "";
       position: absolute;
       inset: 0 auto 0 0;
       width: 4px;
       background: var(--stat-accent);
-      box-shadow: 0 0 18px var(--stat-glow);
     }
 
     .stat-card .label {
@@ -618,7 +605,6 @@
       height: 0.52rem;
       border-radius: 50%;
       background: var(--stat-accent);
-      box-shadow: 0 0 14px var(--stat-glow);
     }
 
     .stat-card .value {
@@ -708,7 +694,7 @@
       position: absolute;
       inset: 0 0 auto;
       height: 1px;
-      background: linear-gradient(90deg, transparent, rgba(143, 148, 142, 0.5), transparent);
+      background: linear-gradient(90deg, transparent, rgba(224, 224, 224, 0.5), transparent);
     }
 
     .section-title {
@@ -748,7 +734,7 @@
       gap: 0.45rem;
       padding: 0.45rem 0.75rem;
       border-radius: 999px;
-      border: 1px solid rgba(143, 148, 142, 0.25);
+      border: 1px solid rgba(224, 224, 224, 0.25);
       background: var(--chip);
       color: var(--text);
       font-size: 0.92rem;
@@ -840,7 +826,7 @@
     .session-row-count {
       padding: 0.22rem 0.55rem;
       border-radius: 999px;
-      border: 1px solid rgba(143, 148, 142, 0.25);
+      border: 1px solid rgba(224, 224, 224, 0.25);
       background: var(--chip);
       color: var(--text);
       font-size: 0.78rem;
@@ -893,7 +879,7 @@
     .cell-value.code {
       font-family: Consolas, monospace;
       font-size: 0.84rem;
-      color: #d8d4cc;
+      color: var(--label);
     }
 
     .action-cell,
@@ -1036,7 +1022,7 @@
     .details-field-value.code {
       font-family: Consolas, monospace;
       font-size: 0.84rem;
-      color: #d8d4cc;
+      color: var(--label);
     }
 
     .details-dialog-actions {
@@ -1184,21 +1170,21 @@
     .page-item.disabled .page-link {
       background: rgba(255, 255, 255, 0.02);
       border-color: var(--line);
-      color: #6c6a66;
+      color: var(--muted);
     }
 
     .status-message {
       margin-top: 1rem;
-      color: #ffb7b7;
+      color: var(--danger);
       min-height: 1.3rem;
     }
 
     .status-message.is-success {
-      color: #bff5d5;
+      color: var(--accent-strong);
     }
 
     .status-message.is-error {
-      color: #ffb7b7;
+      color: var(--danger);
     }
 
     .manager-panel {
@@ -1277,11 +1263,11 @@
     }
 
     .gig-manager-status.is-success {
-      color: #b9dec0;
+      color: var(--accent-strong);
     }
 
     .gig-manager-status.is-error {
-      color: #ffb7b7;
+      color: var(--danger);
     }
 
     .gig-admin-list {
@@ -1351,8 +1337,8 @@
 
     .gig-admin-item.is-hidden {
       opacity: 0.82;
-      border-color: rgba(255, 196, 128, 0.22);
-      background: rgba(255, 196, 128, 0.03);
+      border-color: rgba(224, 224, 224, 0.22);
+      background: rgba(224, 224, 224, 0.03);
     }
 
     .gig-admin-top {
@@ -1404,9 +1390,9 @@
     }
 
     .gig-admin-badge.hidden {
-      border-color: rgba(255, 196, 128, 0.25);
-      background: rgba(255, 196, 128, 0.08);
-      color: #f0d3a8;
+      border-color: rgba(224, 224, 224, 0.25);
+      background: rgba(224, 224, 224, 0.08);
+      color: var(--label);
     }
 
     .gig-admin-actions {
@@ -1461,7 +1447,7 @@
       align-items: start;
       min-height: 88px;
       padding: 0.85rem;
-      border: 1px solid rgba(143, 148, 142, 0.18);
+      border: 1px solid rgba(224, 224, 224, 0.18);
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.025);
     }
@@ -1604,7 +1590,7 @@
         display: grid;
         place-items: center;
         min-height: 220px;
-        border: 1px dashed rgba(143, 148, 142, 0.18);
+        border: 1px dashed rgba(224, 224, 224, 0.18);
         border-radius: 14px;
       }
 
@@ -1743,8 +1729,8 @@
     .mailing-contact-button:hover,
     .mailing-contact-button:focus-visible,
     .mailing-contact-button.is-active {
-      border-color: rgba(143, 148, 142, 0.24);
-      background: rgba(143, 148, 142, 0.13);
+      border-color: rgba(224, 224, 224, 0.24);
+      background: rgba(224, 224, 224, 0.13);
       outline: 0;
     }
 
@@ -1788,7 +1774,7 @@
     }
 
     .mailing-list-alphabet button:disabled {
-      color: rgba(143, 148, 142, 0.32);
+      color: rgba(224, 224, 224, 0.32);
     }
 
     .mailing-list-detail {
@@ -1814,11 +1800,11 @@
       height: 116px;
       display: grid;
       place-items: center;
-      border: 1px solid rgba(143, 148, 142, 0.22);
+      border: 1px solid rgba(224, 224, 224, 0.22);
       border-radius: 50%;
       background:
         radial-gradient(circle at 36% 28%, rgba(255, 255, 255, 0.18), transparent 42%),
-        linear-gradient(135deg, rgba(143, 148, 142, 0.26), rgba(199, 179, 154, 0.1));
+        linear-gradient(135deg, rgba(224, 224, 224, 0.26), rgba(224, 224, 224, 0.1));
       color: var(--accent-strong);
       font-size: 1.6rem;
       font-weight: 900;
@@ -1853,9 +1839,9 @@
       min-width: 68px;
       min-height: 44px;
       padding: 0.35rem 0.7rem;
-      border: 1px solid rgba(143, 148, 142, 0.34);
+      border: 1px solid rgba(224, 224, 224, 0.34);
       border-radius: 999px;
-      background: rgba(143, 148, 142, 0.1);
+      background: rgba(224, 224, 224, 0.1);
       color: var(--accent-strong);
       font-size: 0.82rem;
       font-weight: 800;
@@ -1997,8 +1983,8 @@
     .email-view-tab:hover,
     .email-view-tab:focus-visible,
     .email-view-tab.is-active {
-      border-color: rgba(143, 148, 142, 0.3);
-      background: rgba(143, 148, 142, 0.12);
+      border-color: rgba(224, 224, 224, 0.3);
+      background: rgba(224, 224, 224, 0.12);
       color: var(--accent-strong);
       outline: 0;
     }
@@ -2032,8 +2018,8 @@
       width: 0.42rem;
       height: 0.42rem;
       border-radius: 50%;
-      background: rgba(143, 148, 142, 0.42);
-      box-shadow: 0 0 10px rgba(143, 148, 142, 0.28);
+      background: rgba(224, 224, 224, 0.42);
+      box-shadow: 0 0 10px rgba(224, 224, 224, 0.28);
       flex: 0 0 auto;
     }
 
@@ -2048,8 +2034,8 @@
     .email-folder-item:hover,
     .email-folder-item:focus-visible,
     .email-folder-item.is-active {
-      border-color: rgba(143, 148, 142, 0.28);
-      background: rgba(143, 148, 142, 0.12);
+      border-color: rgba(224, 224, 224, 0.28);
+      background: rgba(224, 224, 224, 0.12);
       color: var(--accent-strong);
       outline: 0;
     }
@@ -2120,7 +2106,7 @@
       border: 1px solid var(--line-strong);
       border-radius: 18px;
       background:
-        radial-gradient(circle at 84% 18%, rgba(143, 148, 142, 0.18), transparent 34%),
+        radial-gradient(circle at 84% 18%, rgba(224, 224, 224, 0.18), transparent 34%),
         linear-gradient(180deg, rgba(28, 28, 28, 0.98), rgba(12, 12, 12, 0.98));
       box-shadow: 0 24px 58px rgba(0, 0, 0, 0.45);
     }
@@ -2353,8 +2339,8 @@
     .email-message-item:hover,
     .email-message-item:focus-visible,
     .email-message-item.is-active {
-      border-color: rgba(143, 148, 142, 0.32);
-      background: rgba(143, 148, 142, 0.08);
+      border-color: rgba(224, 224, 224, 0.32);
+      background: rgba(224, 224, 224, 0.08);
       outline: 0;
     }
 
@@ -2370,18 +2356,18 @@
       margin-right: 0.42rem;
       border-radius: 50%;
       background: var(--accent-strong);
-      box-shadow: 0 0 12px rgba(200, 207, 199, 0.55);
+      box-shadow: 0 0 12px rgba(224, 224, 224, 0.55);
       vertical-align: 0.08rem;
     }
 
     .email-message-avatar {
       width: 42px;
       height: 42px;
-      border: 1px solid rgba(143, 148, 142, 0.28);
+      border: 1px solid rgba(224, 224, 224, 0.28);
       border-radius: 50%;
       background:
         radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.18), transparent 42%),
-        linear-gradient(135deg, rgba(143, 148, 142, 0.28), rgba(199, 179, 154, 0.11));
+        linear-gradient(135deg, rgba(224, 224, 224, 0.28), rgba(224, 224, 224, 0.11));
       color: var(--accent-strong);
       display: grid;
       place-items: center;
@@ -2558,7 +2544,7 @@
     .email-reader-history {
       margin-top: 1rem;
       padding-top: 0.85rem;
-      border-top: 1px solid rgba(143, 148, 142, 0.18);
+      border-top: 1px solid rgba(224, 224, 224, 0.18);
     }
 
     .email-reader-history summary {
@@ -2566,9 +2552,9 @@
       cursor: pointer;
       list-style: none;
       padding: 0.46rem 0.72rem;
-      border: 1px solid rgba(143, 148, 142, 0.24);
+      border: 1px solid rgba(224, 224, 224, 0.24);
       border-radius: 999px;
-      background: rgba(143, 148, 142, 0.09);
+      background: rgba(224, 224, 224, 0.09);
       color: var(--accent-strong);
       font-size: 0.82rem;
       font-weight: 800;
@@ -2593,7 +2579,7 @@
     .email-reader-history-text {
       margin-top: 0.85rem;
       padding: 0.85rem;
-      border: 1px solid rgba(143, 148, 142, 0.18);
+      border: 1px solid rgba(224, 224, 224, 0.18);
       border-radius: 12px;
       background: rgba(0, 0, 0, 0.16);
       color: var(--muted);
@@ -2613,7 +2599,7 @@
     .email-reader-loading-spinner {
       width: 1rem;
       height: 1rem;
-      border: 2px solid rgba(143, 148, 142, 0.28);
+      border: 2px solid rgba(224, 224, 224, 0.28);
       border-top-color: var(--accent-strong);
       border-radius: 50%;
       animation: email-refresh-spin 850ms linear infinite;
@@ -2629,7 +2615,7 @@
 
     .email-trash-button {
       border-color: rgba(255, 183, 183, 0.28);
-      color: #ffb7b7;
+      color: var(--danger);
     }
 
     .email-compose-form {
@@ -2667,7 +2653,7 @@
 
     .email-compose-row input::placeholder,
     .email-compose-body::placeholder {
-      color: #8a867f;
+      color: var(--muted);
     }
 
     .email-compose-toolbar {
@@ -2738,7 +2724,7 @@
       align-items: center;
       padding: 0.55rem 0.75rem;
       border-bottom: 1px solid var(--line);
-      background: rgba(143, 148, 142, 0.08);
+      background: rgba(224, 224, 224, 0.08);
     }
 
     .email-link-panel[hidden] {
@@ -2783,7 +2769,7 @@
 
     .email-compose-body:empty::before {
       content: attr(data-placeholder);
-      color: #8a867f;
+      color: var(--muted);
       pointer-events: none;
     }
 
@@ -2817,7 +2803,7 @@
       align-items: center;
       min-height: 34px;
       padding: 0.35rem 0.65rem;
-      border: 1px solid rgba(143, 148, 142, 0.22);
+      border: 1px solid rgba(224, 224, 224, 0.22);
       border-radius: 999px;
       background: rgba(255, 255, 255, 0.04);
       color: var(--text);
@@ -2830,7 +2816,7 @@
       display: grid;
       gap: 0.55rem;
       padding: 0.9rem 0;
-      border-top: 1px solid rgba(143, 148, 142, 0.14);
+      border-top: 1px solid rgba(224, 224, 224, 0.14);
     }
 
     .email-reader-attachments-title {
@@ -2847,7 +2833,7 @@
 
     .email-reader-attachment:hover,
     .email-reader-attachment:focus-visible {
-      border-color: rgba(232, 236, 226, 0.45);
+      border-color: rgba(224, 224, 224, 0.45);
       color: #ffffff;
     }
 
@@ -2872,11 +2858,11 @@
     }
 
     .email-compose-status.is-success {
-      color: #b9dec0;
+      color: var(--accent-strong);
     }
 
     .email-compose-status.is-error {
-      color: #ffb7b7;
+      color: var(--danger);
     }
 
 
@@ -2952,8 +2938,8 @@
     }
 
     .link-admin-list.has-group-shell.is-drop-target {
-      border-color: rgba(225, 210, 190, 0.34);
-      background: rgba(225, 210, 190, 0.05);
+      border-color: rgba(224, 224, 224, 0.34);
+      background: rgba(224, 224, 224, 0.05);
     }
 
     .campaign-preview {
@@ -3061,14 +3047,14 @@
 
     .campaign-library-item:hover,
     .campaign-library-item:focus {
-      border-color: rgba(225, 210, 190, 0.28);
-      background: rgba(225, 210, 190, 0.06);
+      border-color: rgba(224, 224, 224, 0.28);
+      background: rgba(224, 224, 224, 0.06);
       transform: translateY(-1px);
     }
 
     .campaign-library-item.is-active {
-      border-color: rgba(225, 210, 190, 0.32);
-      background: rgba(225, 210, 190, 0.08);
+      border-color: rgba(224, 224, 224, 0.32);
+      background: rgba(224, 224, 224, 0.08);
     }
 
     .campaign-library-top {
@@ -3100,9 +3086,9 @@
     }
 
     .campaign-library-status.is-live {
-      border-color: rgba(185, 222, 192, 0.25);
-      background: rgba(185, 222, 192, 0.08);
-      color: #d4ead8;
+      border-color: rgba(224, 224, 224, 0.25);
+      background: rgba(224, 224, 224, 0.08);
+      color: var(--accent-strong);
     }
 
     .campaign-library-meta {
@@ -3137,8 +3123,8 @@
 
     .campaign-library-open:hover,
     .campaign-library-open:focus {
-      border-color: rgba(225, 210, 190, 0.28);
-      background: rgba(225, 210, 190, 0.08);
+      border-color: rgba(224, 224, 224, 0.28);
+      background: rgba(224, 224, 224, 0.08);
       color: var(--text);
     }
 
@@ -3149,7 +3135,7 @@
       border: 1px solid var(--line);
       border-radius: 22px;
       background:
-        linear-gradient(135deg, rgba(225, 210, 190, 0.08), rgba(255, 255, 255, 0.03)),
+        linear-gradient(135deg, rgba(224, 224, 224, 0.08), rgba(255, 255, 255, 0.03)),
         rgba(255, 255, 255, 0.02);
     }
 
@@ -3168,8 +3154,8 @@
       width: fit-content;
       padding: 0.35rem 0.7rem;
       border-radius: 999px;
-      border: 1px solid rgba(225, 210, 190, 0.2);
-      background: rgba(225, 210, 190, 0.08);
+      border: 1px solid rgba(224, 224, 224, 0.2);
+      background: rgba(224, 224, 224, 0.08);
       color: var(--accent-strong);
       font-size: 0.76rem;
       letter-spacing: 0.08em;
@@ -3182,7 +3168,7 @@
       height: 0.45rem;
       border-radius: 50%;
       background: var(--accent);
-      box-shadow: 0 0 14px rgba(225, 210, 190, 0.45);
+      box-shadow: 0 0 14px rgba(224, 224, 224, 0.45);
     }
 
     .campaign-preview-status {
@@ -3201,15 +3187,15 @@
     }
 
     .campaign-preview-status.is-live {
-      border-color: rgba(185, 222, 192, 0.3);
-      background: rgba(185, 222, 192, 0.1);
-      color: #cfe8d5;
+      border-color: rgba(224, 224, 224, 0.3);
+      background: rgba(224, 224, 224, 0.1);
+      color: var(--accent-strong);
     }
 
     .campaign-preview-status.is-draft {
-      border-color: rgba(255, 196, 128, 0.24);
-      background: rgba(255, 196, 128, 0.08);
-      color: #f0d3ac;
+      border-color: rgba(224, 224, 224, 0.24);
+      background: rgba(224, 224, 224, 0.08);
+      color: var(--label);
     }
 
     .campaign-preview-title {
@@ -3348,8 +3334,8 @@
 
     .link-admin-item.is-hidden {
       opacity: 0.82;
-      border-color: rgba(255, 196, 128, 0.22);
-      background: rgba(255, 196, 128, 0.03);
+      border-color: rgba(224, 224, 224, 0.22);
+      background: rgba(224, 224, 224, 0.03);
     }
 
     .link-admin-item.is-dragging {
@@ -3358,11 +3344,11 @@
     }
 
     .link-admin-item.drop-before {
-      box-shadow: inset 0 2px 0 rgba(225, 210, 190, 0.8);
+      box-shadow: inset 0 2px 0 rgba(224, 224, 224, 0.8);
     }
 
     .link-admin-item.drop-after {
-      box-shadow: inset 0 -2px 0 rgba(225, 210, 190, 0.8);
+      box-shadow: inset 0 -2px 0 rgba(224, 224, 224, 0.8);
     }
 
     .link-admin-handle {
@@ -3524,7 +3510,7 @@
       display: grid;
       gap: 0.3rem;
       padding: 0.75rem 0.85rem;
-      border: 1px solid rgba(143, 148, 142, 0.18);
+      border: 1px solid rgba(224, 224, 224, 0.18);
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.04);
     }
@@ -3607,7 +3593,7 @@
     .mobile-field-value.code {
       font-family: Consolas, monospace;
       font-size: 0.76rem;
-      color: #d8d4cc;
+      color: var(--label);
     }
 
     @media (max-width: 1120px) {
@@ -3887,7 +3873,7 @@
         margin-bottom: 0.75rem;
         font-size: 0.84rem;
         line-height: 1.45;
-        color: #b4aea5;
+        color: var(--muted);
       }
 
       .gig-settings-card.is-mobile-popup .gig-form-grid {
@@ -4062,7 +4048,7 @@
       }
 
       .mailing-contact-button.is-active {
-        background: rgba(143, 148, 142, 0.16);
+        background: rgba(224, 224, 224, 0.16);
       }
 
       .mailing-contact-email {
@@ -4157,8 +4143,8 @@
         border-color: rgba(0, 0, 0, 0.08);
         border-radius: 0;
         overflow: hidden;
-        background: #f8f7f3;
-        color: #061322;
+        background: var(--rail);
+        color: var(--text);
       }
 
       .email-mobile-topbar {
@@ -4168,13 +4154,13 @@
         min-height: 62px;
         padding: 0.65rem 0.9rem;
         border-bottom: 0;
-        background: #f8f7f3;
+        background: var(--rail);
       }
 
       .email-mobile-title {
         min-width: 0;
         flex: 1 1 auto;
-        color: #061322;
+        color: var(--text);
         font-size: 1.02rem;
         font-weight: 800;
       }
@@ -4194,7 +4180,7 @@
         border: 1px solid var(--line);
         border-radius: 10px;
         background: transparent;
-        color: #061322;
+        color: var(--text);
         font-size: 1.1rem;
         font-weight: 800;
       }
@@ -4208,8 +4194,8 @@
       }
 
       .email-mobile-compose {
-        background: #4558bf;
-        color: #fff;
+        background: var(--accent);
+        color: var(--on-accent);
         border-color: transparent;
       }
 
@@ -4249,8 +4235,8 @@
         min-height: 360px;
         padding: 1rem;
         gap: 1.05rem;
-        background: #fff;
-        color: #061322;
+        background: var(--bg-elevated);
+        color: var(--text);
       }
 
       body.email-folders-mobile-open .email-folder-rail {
@@ -4271,7 +4257,7 @@
 
       .email-view-tabs {
         border-color: rgba(0, 0, 0, 0.08);
-        background: rgba(69, 88, 191, 0.04);
+        background: rgba(224, 224, 224, 0.04);
       }
 
       .email-folder-rail .email-view-tabs,
@@ -4280,14 +4266,14 @@
       }
 
       .email-view-tab {
-        color: #4c5668;
+        color: var(--muted);
       }
 
       .email-view-tab.is-active,
       .email-view-tab:hover,
       .email-view-tab:focus-visible {
-        background: #fff;
-        color: #061322;
+        background: var(--bg-elevated);
+        color: var(--text);
       }
 
       .email-new-button {
@@ -4295,7 +4281,7 @@
       }
 
       .email-account-name {
-        color: #172033;
+        color: var(--label);
         font-size: 0.82rem;
         font-weight: 800;
       }
@@ -4306,7 +4292,7 @@
         padding: 0.45rem 0.2rem;
         border: 0;
         border-radius: 0;
-        color: #061322;
+        color: var(--text);
         font-size: 1rem;
         font-weight: 500;
         text-align: left;
@@ -4317,7 +4303,7 @@
         width: 20px;
         height: 20px;
         margin-right: 0.35rem;
-        border: 1.5px solid #4558bf;
+        border: 1.5px solid var(--accent);
         border-radius: 6px;
         background: transparent;
         box-shadow: none;
@@ -4325,20 +4311,20 @@
 
       .email-folder-item.is-active {
         background: transparent;
-        color: #061322;
+        color: var(--text);
         font-weight: 800;
       }
 
       .email-folder-item.is-active::before {
-        background: rgba(69, 88, 191, 0.12);
+        background: rgba(224, 224, 224, 0.12);
       }
 
       .email-inbox-card,
       .email-reader-card {
         min-height: auto;
         padding: 1rem;
-        background: #fff;
-        color: #061322;
+        background: var(--bg-elevated);
+        color: var(--text);
       }
 
       .email-inbox-card {
@@ -4350,7 +4336,7 @@
       }
 
       .email-workspace .section-title h3 {
-        color: #061322;
+        color: var(--text);
         font-family: "Source Sans Pro", sans-serif;
         text-transform: none;
         letter-spacing: 0;
@@ -4361,15 +4347,15 @@
       .email-workspace .section-title span,
       .email-workspace .helper-copy,
       .email-workspace .gig-manager-status {
-        color: #4c5668;
+        color: var(--muted);
       }
 
       .email-workspace .gig-manager-status.is-success {
-        color: #087b4c;
+        color: var(--text);
       }
 
       .email-workspace .gig-manager-status.is-error {
-        color: #a82121;
+        color: var(--danger);
       }
 
       .email-toolbar {
@@ -4407,7 +4393,7 @@
         border-bottom: 1px solid rgba(0, 0, 0, 0.08);
         border-radius: 0;
         background: transparent;
-        color: #061322;
+        color: var(--text);
         align-items: center;
         min-height: 68px;
       }
@@ -4415,26 +4401,26 @@
       .email-message-avatar {
         width: 40px;
         height: 40px;
-        border-color: rgba(69, 88, 191, 0.16);
-        background: #eef2ff;
-        color: #4558bf;
+        border-color: rgba(224, 224, 224, 0.16);
+        background: var(--tint);
+        color: var(--accent);
       }
 
       .email-message-item:hover,
       .email-message-item:focus-visible,
       .email-message-item.is-active {
-        background: rgba(69, 88, 191, 0.06);
+        background: rgba(224, 224, 224, 0.06);
         transform: none;
       }
 
       .email-message-from,
       .email-message-preview {
-        color: #4c5668;
+        color: var(--muted);
         font-size: 0.84rem;
       }
 
       .email-message-subject {
-        color: #061322;
+        color: var(--text);
         font-size: 0.94rem;
       }
 
@@ -4461,8 +4447,8 @@
         padding: 1rem;
         border-bottom: 1px solid var(--line);
         overflow: visible;
-        background: #fff;
-        color: #061322;
+        background: var(--bg-elevated);
+        color: var(--text);
       }
 
       .email-address-book-card .mailing-list-summary-grid {
@@ -4517,15 +4503,15 @@
 
       .email-reader-meta-grid {
         border-color: rgba(0, 0, 0, 0.08);
-        background: #f7f8fb;
+        background: var(--bg-panel);
       }
 
       .email-reader-meta-grid span {
-        color: #687386;
+        color: var(--muted);
       }
 
       .email-reader-meta-grid strong {
-        color: #061322;
+        color: var(--text);
       }
 
       .email-reader-body {
@@ -4539,7 +4525,7 @@
 
       .email-reader-actions .ghost-button {
         min-width: 110px;
-        border-color: rgba(143, 148, 142, 0.34);
+        border-color: rgba(224, 224, 224, 0.34);
         background: var(--accent-strong);
         color: #111;
       }
@@ -4643,7 +4629,7 @@
         gap: 0.35rem;
         padding: 0.45rem 0.55rem 0.55rem;
         border-top: 1px solid rgba(0, 0, 0, 0.12);
-        background: #f8f7f3;
+        background: var(--rail);
       }
 
       .email-mobile-nav-item {
@@ -4654,7 +4640,7 @@
         border: 1px solid transparent;
         border-radius: 13px;
         background: transparent;
-        color: #061322;
+        color: var(--text);
         font-size: 0.72rem;
         font-weight: 700;
       }
@@ -4663,8 +4649,8 @@
       .email-mobile-nav-item:hover,
       .email-mobile-nav-item:focus-visible {
         border-color: transparent;
-        background: #fff;
-        color: #061322;
+        background: var(--bg-elevated);
+        color: var(--text);
         outline: 0;
       }
 
@@ -4853,8 +4839,8 @@
       #email-page .email-mobile-nav-item.is-active,
       #email-page .email-mobile-nav-item:hover,
       #email-page .email-mobile-nav-item:focus-visible {
-        border-color: rgba(143, 148, 142, 0.34);
-        background: rgba(143, 148, 142, 0.12);
+        border-color: rgba(224, 224, 224, 0.34);
+        background: rgba(224, 224, 224, 0.12);
         color: var(--accent-strong);
       }
 
@@ -4880,7 +4866,7 @@
       }
 
       #email-page .email-folder-item::before {
-        border-color: rgba(143, 148, 142, 0.65);
+        border-color: rgba(224, 224, 224, 0.65);
         background: transparent;
       }
 
@@ -4896,8 +4882,8 @@
       #email-page .email-view-tab.is-active,
       #email-page .email-view-tab:hover,
       #email-page .email-view-tab:focus-visible {
-        border-color: rgba(143, 148, 142, 0.34);
-        background: rgba(143, 148, 142, 0.12);
+        border-color: rgba(224, 224, 224, 0.34);
+        background: rgba(224, 224, 224, 0.12);
         color: var(--accent-strong);
       }
 
@@ -4907,10 +4893,10 @@
       }
 
       #email-page .email-message-avatar {
-        border-color: rgba(143, 148, 142, 0.28);
+        border-color: rgba(224, 224, 224, 0.28);
         background:
           radial-gradient(circle at 35% 28%, rgba(255, 255, 255, 0.18), transparent 42%),
-          linear-gradient(135deg, rgba(143, 148, 142, 0.28), rgba(199, 179, 154, 0.11));
+          linear-gradient(135deg, rgba(224, 224, 224, 0.28), rgba(224, 224, 224, 0.11));
         color: var(--accent-strong);
       }
 
@@ -4923,11 +4909,11 @@
       }
 
       #email-page .email-workspace .gig-manager-status.is-success {
-        color: #b9dec0;
+        color: var(--accent-strong);
       }
 
       #email-page .email-workspace .gig-manager-status.is-error {
-        color: #ffb7b7;
+        color: var(--danger);
       }
 
       #email-page .email-reader-card {
@@ -5196,7 +5182,7 @@
       #email-page .email-reader-actions .email-trash-button {
         border: 1px solid rgba(255, 183, 183, 0.26);
         background: rgba(255, 183, 183, 0.08);
-        color: #ffb7b7;
+        color: var(--danger);
       }
 
       @media (max-width: 390px) {
@@ -5521,10 +5507,10 @@
         grid-template-rows: minmax(640px, auto);
         max-width: 100%;
         min-width: 0;
-        border-color: rgba(143, 148, 142, 0.22);
+        border-color: rgba(224, 224, 224, 0.22);
         background:
           linear-gradient(180deg, rgba(255, 255, 255, 0.032), rgba(255, 255, 255, 0.01)),
-          radial-gradient(circle at 78% 12%, rgba(143, 148, 142, 0.08), transparent 34%);
+          radial-gradient(circle at 78% 12%, rgba(224, 224, 224, 0.08), transparent 34%);
       }
 
       #email-page .email-folder-rail {
@@ -5547,7 +5533,7 @@
       #email-page .email-view-tabs {
         gap: 0.28rem;
         padding: 0.24rem;
-        border-color: rgba(143, 148, 142, 0.2);
+        border-color: rgba(224, 224, 224, 0.2);
         background: rgba(255, 255, 255, 0.018);
       }
 
@@ -5577,7 +5563,7 @@
       }
 
       #email-page .email-inbox-card {
-        border-right-color: rgba(143, 148, 142, 0.18);
+        border-right-color: rgba(224, 224, 224, 0.18);
       }
 
       #email-page .email-reader-card {
@@ -5607,15 +5593,15 @@
         min-height: 76px;
         padding: 0.72rem 0.78rem;
         border-radius: 13px;
-        border-color: rgba(143, 148, 142, 0.17);
+        border-color: rgba(224, 224, 224, 0.17);
         background: rgba(255, 255, 255, 0.022);
       }
 
       #email-page .email-message-item:hover,
       #email-page .email-message-item:focus-visible,
       #email-page .email-message-item.is-active {
-        border-color: rgba(199, 205, 195, 0.42);
-        background: rgba(143, 148, 142, 0.13);
+        border-color: rgba(224, 224, 224, 0.42);
+        background: rgba(224, 224, 224, 0.13);
       }
 
       #email-page .email-message-avatar {
@@ -5633,7 +5619,7 @@
         place-items: center;
         min-height: 300px;
         padding: 1.4rem;
-        border: 1px dashed rgba(143, 148, 142, 0.22);
+        border: 1px dashed rgba(224, 224, 224, 0.22);
         border-radius: 16px;
         background: rgba(255, 255, 255, 0.012);
         text-align: center;
@@ -5654,7 +5640,7 @@
         gap: 0.15rem;
         background:
           linear-gradient(180deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.006)),
-          radial-gradient(circle at 88% 18%, rgba(143, 148, 142, 0.1), transparent 30%);
+          radial-gradient(circle at 88% 18%, rgba(224, 224, 224, 0.1), transparent 30%);
       }
 
       #email-page .email-address-book-card .mailing-list-summary-grid,
@@ -5691,7 +5677,7 @@
         min-width: 0;
         min-height: 0;
         padding-right: 1rem;
-        border-right: 1px solid rgba(143, 148, 142, 0.18);
+        border-right: 1px solid rgba(224, 224, 224, 0.18);
       }
 
       #email-page .mailing-list-table-panel {
@@ -5716,15 +5702,15 @@
         min-height: 62px;
         padding: 0.72rem 0.82rem;
         border-radius: 13px;
-        border-color: rgba(143, 148, 142, 0.16);
+        border-color: rgba(224, 224, 224, 0.16);
         background: rgba(255, 255, 255, 0.02);
       }
 
       #email-page .mailing-contact-button:hover,
       #email-page .mailing-contact-button:focus-visible,
       #email-page .mailing-contact-button.is-active {
-        border-color: rgba(199, 205, 195, 0.42);
-        background: rgba(143, 148, 142, 0.13);
+        border-color: rgba(224, 224, 224, 0.42);
+        background: rgba(224, 224, 224, 0.13);
       }
 
       #email-page .mailing-list-detail {
@@ -5737,7 +5723,7 @@
         display: grid;
         place-items: center;
         min-height: 300px;
-        border: 1px dashed rgba(143, 148, 142, 0.22);
+        border: 1px dashed rgba(224, 224, 224, 0.22);
         border-radius: 16px;
         text-align: center;
       }
@@ -5767,7 +5753,7 @@
       #email-page .mailing-contact-fields div {
         min-height: 74px;
         padding: 0.8rem;
-        border: 1px solid rgba(143, 148, 142, 0.16);
+        border: 1px solid rgba(224, 224, 224, 0.16);
         border-radius: 12px;
         background: rgba(255, 255, 255, 0.018);
       }
@@ -6007,7 +5993,7 @@
         gap: 0.68rem;
         min-height: 88px;
         padding: 0.78rem 0.9rem;
-        border: 1px solid rgba(143, 148, 142, 0.16);
+        border: 1px solid rgba(224, 224, 224, 0.16);
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.026);
         align-items: center;
@@ -6016,8 +6002,8 @@
       #email-page .email-message-item:hover,
       #email-page .email-message-item:focus-visible,
       #email-page .email-message-item.is-active {
-        border-color: rgba(143, 148, 142, 0.34);
-        background: rgba(143, 148, 142, 0.12);
+        border-color: rgba(224, 224, 224, 0.34);
+        background: rgba(224, 224, 224, 0.12);
       }
 
       #email-page .email-message-avatar {
@@ -6092,7 +6078,7 @@
         border-left: 0;
         border-radius: 18px;
         background:
-          radial-gradient(circle at 18% 8%, rgba(143, 148, 142, 0.11), transparent 34%),
+          radial-gradient(circle at 18% 8%, rgba(224, 224, 224, 0.11), transparent 34%),
           rgba(255, 255, 255, 0.018);
       }
 
@@ -6101,7 +6087,7 @@
         gap: 0.95rem;
         align-items: center;
         padding: 0.1rem 0 1rem;
-        border-bottom: 1px solid rgba(143, 148, 142, 0.16);
+        border-bottom: 1px solid rgba(224, 224, 224, 0.16);
       }
 
       #email-page .mailing-contact-profile-avatar {
@@ -6128,13 +6114,13 @@
         min-width: 62px;
         min-height: 38px;
         border-radius: 999px;
-        background: rgba(143, 148, 142, 0.12);
+        background: rgba(224, 224, 224, 0.12);
       }
 
       #email-page .mailing-contact-round-action:not(:disabled):hover,
       #email-page .mailing-contact-round-action:not(:disabled):focus-visible {
-        border-color: rgba(199, 205, 195, 0.44);
-        background: rgba(143, 148, 142, 0.2);
+        border-color: rgba(224, 224, 224, 0.44);
+        background: rgba(224, 224, 224, 0.2);
         outline: 0;
       }
 
@@ -6148,7 +6134,7 @@
         min-height: 0;
         gap: 0.18rem;
         padding: 0.72rem 0.78rem;
-        border: 1px solid rgba(143, 148, 142, 0.14);
+        border: 1px solid rgba(224, 224, 224, 0.14);
         border-radius: 14px;
         background: rgba(255, 255, 255, 0.022);
       }

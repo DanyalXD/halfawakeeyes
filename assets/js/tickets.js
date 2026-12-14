@@ -1,3 +1,4 @@
+import { ticketDestination } from './show-listings.js';
 import { normalizeGigDetails, canBuyTickets, gigDetailLabel } from './gig-tools.js';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
 import { doc, getDoc, getFirestore, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -41,7 +42,8 @@ const { logEvent } = createSiteAnalytics({serverTimestamp,
   pagePath,
   pageName,
   isDisabled: disableFirestoreAnalytics,
-  getContext: () => ({    campaign,
+  getContext: () => ({
+    campaign,
     source,
     medium,
     section: "tickets"
@@ -178,7 +180,13 @@ function enableBadgeLink(ticketUrl) {
     redirectToTickets("manual");
   };
 }
-//Get Ticket
+// The inline action stays available when the public footer hides the fixed action.
+if ('IntersectionObserver' in window && elements.ticketContinue) {
+  new IntersectionObserver(([entry]) => {
+    document.body.classList.toggle('ticket-action-offscreen', !entry.isIntersecting);
+  }).observe(elements.ticketContinue);
+}
+
 function getTicketButtons() {
   return [elements.ticketContinue, elements.ticketContinueSticky].filter(Boolean);
 }
@@ -253,7 +261,7 @@ function normalizeGigEntry(gig = {}, id = "") {
     event: String(gig?.event || "").trim(),
     venue: String(gig?.venue || "").trim(),
     city: String(gig?.city || "").trim(),
-    ticketUrl: normalizePublicUrl(gig?.ticketUrl),
+    ticketUrl: ticketDestination({ ticketUrl: gig?.ticketUrl }),
     ticketPrice: normalizeTicketPrice(gig?.ticketPrice),
     doorPrice: normalizeTicketPrice(gig?.doorPrice),
     ticketPriceIncludesFee: normalizeTicketPriceIncludesFee(gig?.ticketPriceIncludesFee),
@@ -271,14 +279,6 @@ function isGigHiddenFromLinks(gig) {
 
 function hasGigTicketLink(gig) {
   return Boolean(String(gig?.ticketUrl || "").trim());
-}
-
-function formatProviderName(value = "") {
-  return String(value || "")
-    .split(/[-\s]+/)
-    .filter(Boolean)
-    .map((part) => part.charAt(0).toUpperCase() + part.slice(1))
-    .join(" ");
 }
 
 function getTicketProviderLabel(ticketUrl) {
@@ -311,10 +311,7 @@ function getTicketProviderLabel(ticketUrl) {
       return knownMatch[1];
     }
 
-    const segments = hostname.split(".");
-    const root = segments.length >= 2 ? segments[segments.length - 2] : segments[0];
-    const normalizedRoot = formatProviderName(root);
-    return normalizedRoot || "Official seller";
+    return "Official seller";
   } catch (error) {
     return "Official seller";
   }
@@ -442,8 +439,7 @@ function getVenueLine(gig) {
 }
 
 function isUpcomingGig(gig) {
-  const today = new Date();
-  today.setHours(0, 0, 0, 0);
+  const today = getGigDateOnly(new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(new Date()));
   const gigDate = getGigDateOnly(gig?.date);
   return Boolean(gigDate && gigDate >= today);
 }

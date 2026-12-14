@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
-  <meta charset="utf-8">
+  <meta charset="utf-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Half Awake Eyes | Glasgow Alternative Metal Band</title>
   <meta name="description" content="Half Awake Eyes are an alternative metal band from Glasgow, Scotland. Listen to the debut EP, discover live dates, buy official merch, and contact the band.">
@@ -23,13 +23,10 @@
   <meta name="twitter:image:alt" content="Half Awake Eyes alternative metal band from Glasgow">
   <link rel="icon" href="assets/images/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="assets/images/apple-touch-icon.png">
-  <link rel="preload" as="image" href="assets/images/slay-hero-1280.jpg?v=65-crop" imagesrcset="assets/images/slay-hero-640.jpg?v=65-crop 640w, assets/images/slay-hero-1280.jpg?v=65-crop 1280w, assets/images/slay-hero-1920.jpg?v=65-crop 1920w" imagesizes="100vw" type="image/jpeg" fetchpriority="high">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/theme.css?v=20260725-public-theme">
+  <link rel="preload" as="image" href="assets/images/slay-hero-1280.webp" imagesrcset="assets/images/slay-hero-640.webp 640w, assets/images/slay-hero-1280.webp 1280w, assets/images/slay-hero-1920.webp 1920w" imagesizes="100vw" type="image/webp" fetchpriority="high">
+  <link rel="stylesheet" href="assets/css/theme.css?v=20261214-fans">
   <link rel="stylesheet" href="assets/css/site.css?v=20260905-home">
-  <link rel="stylesheet" href="assets/css/home-monochrome.css?v=20261005-fullscreen-photo">
+
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -39,83 +36,125 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="assets/css/store.css?v=20261005-mobile-spacing">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261214-ink">
     <link rel="stylesheet" data-hae-privacy-styles href="assets/css/privacy-controls.css?v=20261008-privacy-anchor">
     <script type="module" src="assets/js/privacy-controls.js?v=20261008-privacy-anchor"></script>
 </head>
 <body>
   <a class="skip-link" href="#main">Skip to content</a>
   <header class="site-header" id="top">
-    <a class="wordmark" href="#top">Half Awake Eyes</a>
+    <a class="wordmark" href="#main"><img src="assets/images/hae-logo-white.png" width="21" height="30" alt="">Half Awake Eyes</a>
     <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
     <nav id="site-nav" aria-label="Main navigation">
       <a href="#music">Music</a>
       <a href="live-dates/">Live dates</a>
-      <a href="https://half-awake-eyes.sumupstore.com/products">Store</a>
+      <a href="#merch">Store</a>
       <a href="#contact">Contact</a>
+      <a class="epk-link" href="epk.html">Press kit <span aria-hidden="true">↗</span></a>
     </nav>
   </header>
 
   <main id="main">
     <section class="hero" aria-labelledby="hero-title">
       <picture class="hero-image">
-        <source type="image/jpeg" srcset="assets/images/slay-hero-640.jpg?v=65-crop 640w, assets/images/slay-hero-1280.jpg?v=65-crop 1280w, assets/images/slay-hero-1920.jpg?v=65-crop 1920w" sizes="100vw">
-        <img src="assets/images/slay-hero-1920.jpg?v=65-crop" width="3846" height="3794" alt="Half Awake Eyes at Slay in Glasgow" fetchpriority="high" decoding="async">
+        <source type="image/webp" srcset="assets/images/slay-hero-640.webp 640w, assets/images/slay-hero-1280.webp 1280w, assets/images/slay-hero-1920.webp 1920w" sizes="100vw">
+        <img src="assets/images/slay-hero-1920.webp" width="3846" height="3794" alt="Half Awake Eyes at Slay in Glasgow" fetchpriority="high" decoding="async">
       </picture>
       <div class="hero-shade"></div>
       <div class="hero-copy">
-        <p class="eyebrow">Alternative metal · Glasgow, Scotland</p>
-        <h1 id="hero-title"><span>Half</span><span>Awake</span><span>Eyes</span></h1>
+        <p class="eyebrow">Alternative metal <span aria-hidden="true"></span> Glasgow, Scotland</p>
+        <h1 id="hero-title" aria-label="Half Awake Eyes"><span>Half</span><span>Awake</span><span>Eyes</span></h1>
         <div class="hero-actions">
-          <a class="button button-solid" href="#music">Listen now</a>
+          <a class="button button-solid listen-now" href="#music">Listen now</a>
           <a class="button" href="live-dates/">Live dates</a>
         </div>
       </div>
-      <a class="scroll-cue" href="#music">Explore the music <span>↓</span></a>
+
     </section>
 
     <section class="next-show" aria-labelledby="next-show-title">
       <p class="eyebrow" id="next-show-title">Next show</p>
       <div id="next-show-details" aria-live="polite"><p>Find your next night with Half Awake Eyes.</p></div>
-      <a class="button" id="next-show-link" href="live-dates/">View live dates</a>
+      <a class="button button-solid" id="next-show-link" href="live-dates/">View live dates</a>
     </section>
 
     <section class="music-section" id="music" aria-labelledby="music-title">
       <div class="music-content">
         <div class="release-feature">
-          <img src="assets/images/ep-cover-800.webp" width="800" height="800" alt="Half Awake Eyes self-titled EP artwork" loading="lazy" decoding="async">
+          <div class="sleeve">
+            <img src="assets/images/ep-cover-800.webp" width="800" height="800" alt="Half Awake Eyes self-titled EP artwork" loading="lazy" decoding="async">
+          </div>
           <div class="release-copy">
             <p class="eyebrow">The debut EP · Out now</p>
             <h2 id="music-title">Half Awake Eyes</h2>
             <p>Our first six tracks, all in one place. Listen on your favourite music platform.</p>
             <p class="first-listen">First listen? Try <strong>The Taste of Death</strong>.</p>
+            <div id="ep-tracks">
+              <p class="track-label">Listen on Spotify <span>06 tracks</span></p>
+              <ol class="track-list" aria-label="Open individual tracks on Spotify">
+                <li><a href="https://open.spotify.com/track/1A9gfXNBKJdms9CHhUyJQG" target="_blank" rel="noopener noreferrer">
+                  <span class="number">01</span><span>The Taste of Death</span><span class="duration">5:22</span><span class="out" aria-hidden="true">↗</span>
+                </a></li>
+                <li><a href="https://open.spotify.com/track/6zi1207ELwRp061dvAGTQC" target="_blank" rel="noopener noreferrer">
+                  <span class="number">02</span><span>Dispossession</span><span class="duration">3:58</span><span class="out" aria-hidden="true">↗</span>
+                </a></li>
+                <li><a href="https://open.spotify.com/track/3N0AbC9A2r4O7ILGphvoiQ" target="_blank" rel="noopener noreferrer">
+                  <span class="number">03</span><span>Machine</span><span class="duration">5:12</span><span class="out" aria-hidden="true">↗</span>
+                </a></li>
+                <li><a href="https://open.spotify.com/track/7689yNAd1hRF02CEtCtEZm" target="_blank" rel="noopener noreferrer">
+                  <span class="number">04</span><span>Atrophy</span><span class="duration">5:01</span><span class="out" aria-hidden="true">↗</span>
+                </a></li>
+                <li><a href="https://open.spotify.com/track/2bCL1ERleQgqfzDwp6i5dY" target="_blank" rel="noopener noreferrer">
+                  <span class="number">05</span><span>Malice</span><span class="duration">4:12</span><span class="out" aria-hidden="true">↗</span>
+                </a></li>
+                <li><a href="https://open.spotify.com/track/5i3FYS07Jd1PaIk7KcFnFf" target="_blank" rel="noopener noreferrer">
+                  <span class="number">06</span><span>When the Silence Calls My Name</span><span class="duration">6:24</span><span class="out" aria-hidden="true">↗</span>
+                </a></li>
+              </ol>
+            </div>
             <div class="streaming-links" aria-label="Listen to Half Awake Eyes">
-              <a href="https://open.spotify.com/album/1McajSMOYTvWAYRFi19CG2" target="_blank" rel="noopener noreferrer">Spotify ↗</a>
-              <a href="https://halfawakeeyes.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp ↗</a>
-              <a href="https://www.youtube.com/@halfawakeeyes" target="_blank" rel="noopener noreferrer">YouTube ↗</a>
+              <a href="https://open.spotify.com/album/1McajSMOYTvWAYRFi19CG2" target="_blank" rel="noopener noreferrer">Spotify <span aria-hidden="true">↗</span></a>
+              <a href="https://halfawakeeyes.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp <span aria-hidden="true">↗</span></a>
+              <a href="https://www.youtube.com/@halfawakeeyes" target="_blank" rel="noopener noreferrer">YouTube <span aria-hidden="true">↗</span></a>
+              <a href="https://music.apple.com/gb/album/half-awake-eyes/1876301620" target="_blank" rel="noopener noreferrer">Apple Music <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section class="merch section" id="merch">
-      <a class="merch-product" href="https://half-awake-eyes.sumupstore.com/product/the-taste-of-death-t-shirt" target="_blank" rel="noopener noreferrer" aria-label="Shop The Taste of Death T-Shirt">
-        <img src="assets/images/merch-taste-of-death.png" width="1080" height="1080" alt="The Taste of Death T-Shirt" loading="lazy">
-      </a>
-      <div class="merch-copy">
-        <p class="eyebrow">Official merch</p>
-        <h2>The Taste<br>of Death<br>T-Shirt</h2>
-        <p>Limited run. Sizes XS, S, M and L. Ships from the UK.</p>
-        <p>Find your size in the store.</p>
-        <a class="button button-solid" href="https://half-awake-eyes.sumupstore.com/product/the-taste-of-death-t-shirt" target="_blank" rel="noopener noreferrer">Shop now ↗</a>
+    <section class="store merch-showcase section" id="merch" aria-label="Official merch">
+      <div class="merch-feature">
+        <div class="merch-details">
+          <p class="eyebrow">Half Awake Eyes</p>
+          <h2>Official merch</h2>
+          <div class="store-products">
+            <article class="store-product">
+              <a class="merch-item" href="https://half-awake-eyes.sumupstore.com/product/the-taste-of-death-t-shirt" target="_blank" rel="noopener noreferrer">
+                <img src="assets/images/merch-taste-of-death.png" width="800" height="800" alt="" loading="lazy">
+                <h3>The Taste of Death T-Shirt</h3>
+                <p class="merch-price">£25.00</p>
+                <span class="merch-action" aria-hidden="true">↗</span>
+              </a>
+            </article>
+            <article class="store-product">
+              <a class="merch-item" href="https://half-awake-eyes.sumupstore.com/product/dispossession-t-shirt" target="_blank" rel="noopener noreferrer">
+                <img src="assets/images/merch-dispossession.png" width="800" height="800" alt="" loading="lazy">
+                <h3>Dispossession T-Shirt</h3>
+                <p class="merch-price">£25.00</p>
+                <span class="merch-action" aria-hidden="true">↗</span>
+              </a>
+            </article>
+          </div>
+          <a class="shop-all button button-solid" href="https://half-awake-eyes.sumupstore.com/products" target="_blank" rel="noopener noreferrer">Shop all <span aria-hidden="true">↗</span></a>
+        </div>
       </div>
     </section>
 
     <section class="connect section" id="contact">
-      <img class="connect-image" src="assets/images/slay-contact-1920.jpg" srcset="assets/images/slay-contact-960.jpg 960w, assets/images/slay-contact-1920.jpg 1920w" sizes="100vw" width="6000" height="4000" alt="" loading="lazy" decoding="async">
-      <p class="eyebrow">Keep in touch</p>
-      <h2>Stay up to date.</h2>
+      <img class="connect-image" src="assets/images/slay-contact-1920.webp" srcset="assets/images/slay-contact-960.webp 960w, assets/images/slay-contact-1920.webp 1920w" sizes="100vw" width="6000" height="4000" alt="" loading="lazy" decoding="async">
+      <p class="eyebrow">Mailing list</p>
+      <h2>Stay connected</h2>
       <p class="signup-intro">Get new music and show announcements straight to your inbox.</p>
       <form id="home-signup" class="signup-form">
         <label for="signup-email">Email address</label>
@@ -128,9 +167,10 @@
       </form>
       <noscript><p>To join the list, <a href="mailto:halfawakeeyes@gmail.com?subject=Mailing%20list%20signup">email us</a>.</p></noscript>
       <div class="connect-links">
-        <a href="https://instagram.com/halfawakeeyes" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
-        <a href="https://www.facebook.com/halfawakeeyes" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
-        <a href="mailto:halfawakeeyes@gmail.com">Email →</a>
+        <a href="https://instagram.com/halfawakeeyes" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".65"/></svg>Instagram</a>
+        <a href="https://www.facebook.com/halfawakeeyes" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 22v-9h3l.5-3H14V8c0-1.3.5-2 2-2h2V3h-3c-3 0-5 1.7-5 5v2H7v3h3v9Z"/></svg>Facebook</a>
+        <a href="mailto:halfawakeeyes@gmail.com"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg>Email for bookings</a>
+        <a href="epk.html">Press kit ↗</a>
       </div>
     </section>
   </main>
@@ -142,7 +182,8 @@
   </footer>
   <script src="assets/js/current-year.js"></script>
   <script src="assets/js/site.js"></script>
-  <script type="module" src="assets/js/home.js?v=20261008-privacy-anchor"></script>
+  <script type="module" src="assets/js/home-interactions.js?v=20261214-listen"></script>
+  <script type="module" src="assets/js/home.js?v=20261214-feature"></script>
   <script type="module" src="assets/js/public-analytics.js?v=20261008-privacy-anchor"></script>
 </body>
 </html>

@@ -44,7 +44,7 @@ try {
   document.body.replaceWith(next.body);
   installPublicFooter();
   installPrivacyControls();
-  await import('./gig-page.js');
+  await import('./gig-page.js?v=20261214-fans');
   await import('./public-ticket-actions.js?v=20261008-privacy-anchor');
 } catch (error) {
   if (!document.querySelector('[data-gig-ticket]:not([hidden])')) {

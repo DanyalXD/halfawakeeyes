@@ -1,32 +1,88 @@
 .live-dates-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--ink); }
 .live-dates-page .site-header { background: rgba(8,8,8,.96); }
 .live-dates-page .site-header nav a[aria-current="page"] { border-color: currentColor; }
-.live-dates-main { flex: 1; padding-top: 80px; }
-.live-dates-section { padding: clamp(3rem,6vw,6rem) 6vw clamp(4rem,8vw,8rem); }
-.shows { width: min(100%,1120px); margin-inline: auto; }
-.shows-heading { padding-bottom: clamp(2.5rem,5vw,4.5rem); }
-.shows-heading h1 { margin: .75rem 0 1.25rem; font-size: clamp(4rem,10vw,9rem); line-height: .95; }
-.shows-intro { margin: 0; color: var(--muted); max-width: 36rem; }
+.live-dates-main { flex: 1; padding-top: 64px; }
+.shows { width: min(88%, 1120px); margin-inline: auto; }
+.shows-heading { position: relative; isolation: isolate; padding: clamp(4rem, 8vw, 8rem) 0 3rem; }
+.shows-heading::before, .shows-heading::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+}
+.shows-heading::before { background: url('../images/gig-photo.webp') center 41% / cover; filter: grayscale(1); }
+.shows-heading::after {
+  background: linear-gradient(90deg, rgba(8,8,8,.94), rgba(8,8,8,.6) 42%, transparent 85%),
+    linear-gradient(0deg, var(--ink), transparent 58%);
+}
+.shows-heading h1 { margin: 0 0 1rem; font-size: clamp(4rem, 10vw, 9rem); line-height: .95; }
+.shows-intro { margin: 0; color: #ddd; }
 .show-list { border-top: 1px solid var(--line-strong); }
-.show-row { display: grid; grid-template-columns: 120px minmax(0,1fr) auto; align-items: center; gap: 2rem; padding: 2rem 0; border-bottom: 1px solid var(--line); }
-.show-date { display: grid; gap: .5rem; font-family: var(--font-label); text-transform: uppercase; }
-.show-date span { color: var(--paper); font-size: 2.75rem; line-height: 1; }
-.show-date small { color: var(--muted); font-size: .8rem; letter-spacing: .12em; }
-.show-info h3 { margin: 0 0 .5rem; font-size: clamp(1.5rem,3vw,2.5rem); line-height: 1.2; overflow-wrap: anywhere; }
-.show-info h3 a { text-decoration: none; }
-.show-info h3 a:hover { text-decoration: underline; text-underline-offset: .2em; }
-.show-info p { margin: .25rem 0; color: var(--muted); }
-.show-info p:last-child { font-size: .875rem; }
-.show-row .button { min-width: 140px; min-height: 44px; }
-.show-state { margin: 0; padding: 3rem 0; color: var(--muted); }
-.show-state a { text-decoration: underline; }
-.live-dates-page :focus-visible { outline: 2px solid var(--paper); outline-offset: 5px; }
-@media(max-width:800px) {
+.show-row {
+  display: grid;
+  grid-template-columns: 7rem minmax(0,1fr) auto;
+  align-items: center;
+  gap: 2rem;
+  padding: 1.75rem 0;
+  border-bottom: 1px solid var(--line);
+}
+.show-date, .show-status {
+  font-family: var(--font-label);
+  text-transform: uppercase;
+  letter-spacing: .1em;
+}
+.show-date { display: grid; gap: .5rem; border-right: 1px solid var(--line-strong); }
+.show-date span { font-size: 3rem; line-height: 1; letter-spacing: -.03em; }
+.show-date small { color: #ccc; font-size: .8rem; }
+.show-info { overflow-wrap: anywhere; }
+.show-info h2 { font: 500 clamp(1.4rem,3vw,2.1rem)/1.25 var(--font-label); text-transform: none; }
+.show-info p { margin: .35rem 0 0; color: #ddd; }
+.show-info .show-detail { color: var(--muted); font-size: .93rem; }
+.show-actions { display: grid; justify-items: center; min-width: 9rem; }
+.show-actions .button { min-height: 46px; }
+.show-actions .button::after { content: '↗' / ''; margin-left: .75rem; }
+.show-status { font-size: .88rem; padding: .6rem 0; }
+.save-date { display: inline-flex; align-items: center; min-height: 44px; color: #ccc; font-size: .93rem; }
+.save-date::before { content: '+' / ''; margin-right: .4rem; font-size: 1.15rem; }
+.show-info a:hover, .save-date:hover, .show-updates a, .show-state a { text-decoration: underline; text-underline-offset: .25em; }
+.show-state, .show-updates { margin: 0; padding: 2rem 0; color: #ccc; }
+.show-updates a { display: inline-block; margin-left: .25rem; color: var(--paper); padding-block: .5rem; }
+#retry-shows { cursor: pointer; background: var(--paper); color: var(--ink); }
+#retry-shows[hidden] { display: none; }
+#retry-shows:disabled { opacity: .6; cursor: wait; }
+@media (max-width: 800px) {
   .live-dates-main { padding-top: 60px; }
-  .live-dates-section { padding: 3rem 1.25rem 4rem; }
-  .shows-heading h1 { font-size: clamp(3.5rem,17vw,6rem); }
-  .show-row { grid-template-columns: 64px minmax(0,1fr); gap: 1rem; padding: 1.5rem 0; align-items: start; }
+  .shows { width: calc(100% - 2.5rem); }
+  .shows-heading { padding: 6rem 0 2rem; }
+  .shows-heading::after { background: linear-gradient(0deg, var(--ink), rgba(8,8,8,.65) 50%, rgba(8,8,8,.15)); }
+  .shows-heading h1 { font-size: clamp(3.3rem, 17vw, 6rem); }
+  .shows-intro { font-size: 1rem; }
+  .show-row { grid-template-columns: 4.75rem minmax(0,1fr); gap: 1rem; padding: 1.5rem 0; align-items: start; }
   .show-date span { font-size: 2.25rem; }
-  .show-date small { font-size: .7rem; letter-spacing: .06em; }
-  .show-row .button { grid-column: 2; justify-self: start; }
+  .show-date small { font-size: .7rem; letter-spacing: .04em; }
+  .show-actions { grid-column: 1 / -1; display: flex; gap: .5rem; justify-content: space-between; flex-wrap: wrap; align-items: center; }
+  .show-actions .button { min-width: 8rem; padding-inline: .75rem; }
+  .show-updates a { margin-left: 0; }
+}
+
+.live-dates-page { --paper: #efeee9; }
+.live-dates-page .site-header .wordmark { display: flex; gap: .85rem; align-items: center; }
+.live-dates-page .wordmark img { object-fit: contain; }
+.live-dates-page .site-header nav { gap: clamp(1rem,2vw,2.25rem); }
+.shows-heading .eyebrow { display: flex; gap: 1rem; align-items: center; }
+.shows-heading .eyebrow::before { content: ""; width: 2.5rem; height: 1px; background: currentColor; }
+.show-row { gap: 1.75rem; }
+.show-actions { display: flex; align-items: center; gap: 1.4rem; }
+.show-row .button { order: 1; }
+.show-actions .share-action, .save-date { text-transform: uppercase; font: 400 .8rem var(--font-label); letter-spacing: .09em; color: #d9d8d2; }
+.show-countdown { display: inline-block; margin-top: .5rem; color: #e0ded6; }
+.show-countdown[hidden] { display: none; }
+@media (max-width: 1000px) {
+  .show-actions { flex-wrap: wrap; max-width: 16rem; gap: .1rem 1rem; }
+  .show-row .button, .show-status { order: -1; width: 100%; text-align: center; }
+}
+@media (max-width: 800px) {
+  .live-dates-page .site-header nav { gap: 0; }
+  .show-row { gap: 1rem; }
+  .show-actions { max-width: none; }
 }

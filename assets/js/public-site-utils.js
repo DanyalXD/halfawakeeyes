@@ -269,7 +269,7 @@ export function normalizePublicUrl(value = "", { allowMailto = false } = {}) {
   try {
     const parsed = new URL(normalizedValue, window.location.href);
     const allowedProtocols = allowMailto ? ["http:", "https:", "mailto:"] : ["http:", "https:"];
-    if (allowedProtocols.includes(parsed.protocol)) {
+    if (allowedProtocols.includes(parsed.protocol) && !parsed.username && !parsed.password) {
       return parsed.href;
     }
   } catch (error) {
@@ -318,7 +318,8 @@ export function normalizeEmailAddress(value = "") {
 
 export function isValidEmailAddress(value = "") {
   const normalizedEmail = normalizeEmailAddress(value);
-  return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
+  return normalizedEmail.length <= 254 && !normalizedEmail.includes('/') &&
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(normalizedEmail);
 }
 
 export function createSiteAnalytics({
@@ -462,6 +463,7 @@ export function createEmailSignupService({
   db,
   doc,
   setDoc,
+  serverTimestamp = () => new Date(),
   collectionName = "mailing-list-signups",
   getContext = () => ({})
 }) {
@@ -473,7 +475,7 @@ export function createEmailSignupService({
 
     const signupDocRef = doc(db, collectionName, normalizedEmail);
     const context = getContext() || {};
-    const now = new Date();
+    const now = serverTimestamp();
 
     const payload = {
       email: normalizedEmail,

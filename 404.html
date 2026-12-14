@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8" /><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Page Not Found | Half Awake Eyes</title>
   <meta name="description" content="The Half Awake Eyes page you requested could not be found." />
@@ -16,85 +16,36 @@
         window.location.replace("/shows/?" + showParams.toString() + window.location.hash);
         return;
       }
-      var isSlugPath = /\/smartlink\/[^/]+\/?$/i.test(path);
-      var needsExtraParent = isSlugPath && /\/$/.test(path);
-      var baseHref = isSlugPath ? (needsExtraParent ? "../../" : "../") : "./";
-      document.write('<base href="' + baseHref + '">');
+      var release = path.match(/^\/smartlink(?:\/([^/]+))?\/?$/i);
+      if (release) {
+        var params = new URLSearchParams(window.location.search);
+        if (release[1]) {
+          try { params.set("campaign", decodeURIComponent(release[1])); } catch (_) { return; }
+        }
+        window.location.replace("/smartlink.html" + (params.size ? "?" + params : "") + window.location.hash);
+      }
     })();
   </script>
-  <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Source+Sans+Pro:wght@400;600;700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="assets/css/smartlink.css" />
-    <link rel="stylesheet" data-hae-privacy-styles href="assets/css/privacy-controls.css?v=20261008-privacy-anchor">
-    <script type="module" src="assets/js/privacy-controls.js?v=20261008-privacy-anchor"></script>
+  <link rel="icon" type="image/x-icon" href="/assets/images/favicon.ico" />
+  <link rel="stylesheet" href="/assets/css/theme.css?v=20261214-fans">
+  <link rel="stylesheet" href="/assets/css/smartlink-release.css?v=20261214-fans" />
+    <link rel="stylesheet" data-hae-privacy-styles href="/assets/css/privacy-controls.css?v=20261008-privacy-anchor">
+    <script type="module" src="/assets/js/privacy-controls.js?v=20261008-privacy-anchor"></script>
 </head>
 <body>
-  <div class="page">
-    <main id="campaign-layout" class="campaign-layout">
-      <section class="content-card">
-        <div class="eyebrow-row">
-          <span class="eyebrow" id="campaign-badge">Loading</span>
-          <span class="state-chip" id="campaign-state">Preparing campaign</span>
-        </div>
-
-        <h1 id="campaign-title">Loading smart link...</h1>
-        <p class="subtitle" id="campaign-subtitle">Fetching the current campaign settings from Firestore.</p>
-        <p class="description" id="campaign-description">Give it a moment while the page pulls the latest release details.</p>
-
-        <div class="meta-row">
-          <span class="meta-chip" id="campaign-date" hidden></span>
-          <span class="meta-chip" id="campaign-destination-count">0 destinations configured</span>
-        </div>
-
-        <div class="cta-stack">
-          <a id="primary-cta" class="cta-button primary" href="#" hidden></a>
-          <a id="secondary-cta" class="cta-button secondary" href="#" hidden></a>
-        </div>
-
-        <section id="platform-panel" class="platform-panel">
-          <div class="platform-title">Choose A Platform</div>
-          <div class="platform-grid" id="platform-grid"></div>
-        </section>
-      </section>
-
-      <aside class="art-card">
-        <img id="campaign-artwork" alt="" hidden />
-        <div id="artwork-fallback" class="artwork-fallback">
-          <div class="fallback-brand">Half Awake Eyes</div>
-          <div class="fallback-copy">Release Page</div>
-        </div>
-
-        <div class="art-caption">
-          <div class="art-caption-title" id="art-caption-title">Smart Link</div>
-          <div class="art-caption-note" id="art-caption-note">A single page for the current release, built from your own admin panel.</div>
-        </div>
-      </aside>
-    </main>
-
-    <section id="empty-wrap" class="empty-wrap">
+  <main class="page">
+    <section class="empty-wrap show">
       <div class="empty-card">
-        <h2 id="empty-title">No live campaign yet</h2>
-        <p id="empty-copy">This release page is not live right now. Check back soon, or use the main site links below.</p>
+        <h1>Page not found</h1>
+        <p>This page may have moved. Find music, shows and news below.</p>
         <div class="empty-actions">
-          <button type="button" id="retry-campaign-load" class="top-link" hidden>Retry</button>
-          <a class="top-link" href="index.html">Back to Home</a>
-          <a class="top-link" href="links.html">Open Links Page</a>
+          <a class="top-link" href="/">Home</a>
+          <a class="top-link" href="/live-dates/">Live dates</a>
+          <a class="top-link" href="/links.html">All links</a>
         </div>
       </div>
     </section>
-
-    <footer class="footer">
-      <div>&copy; <span data-current-year></span> Half Awake Eyes. Official release page.</div>
-      <div><a href="privacy.html">Privacy Policy</a></div>
-    </footer>
-  </div>
-
-  <script src="assets/js/current-year.js"></script>
-  <script type="module" src="assets/js/smartlink.js?v=20261008-privacy-anchor"></script>
+  </main>
+  <footer><a href="/privacy.html">Privacy</a></footer>
 </body>
 </html>

@@ -29,7 +29,8 @@
             pagePath,
             pageName,
             isDisabled: isLocal,
-            getContext: () => ({                campaign,
+            getContext: () => ({
+                campaign,
                 source,
                 medium
             })
@@ -74,14 +75,12 @@
             });
 
             document.querySelectorAll("video").forEach(video => {
-                let hasLoggedPlay = false;
+                const playedTitles = new Set();
 
                 video.addEventListener("play", () => {
-                    if (hasLoggedPlay) {
-                        return;
-                    }
-                    hasLoggedPlay = true;
                     const title = video.getAttribute("data-title") || video.querySelector("source")?.src?.split("/").pop() || "Unnamed video";
+                    if (playedTitles.has(title)) return;
+                    playedTitles.add(title);
                     const section = video.closest("section")?.id || "";
                     logEvent("video_play", {
                         target: title,
@@ -138,7 +137,8 @@
             return Number.isNaN(parsed.getTime()) ? null : parsed;
         };
 
-        const today = new Date();
+        const londonDay = new Intl.DateTimeFormat('sv-SE', {timeZone: 'Europe/London'}).format(new Date());
+        const today = parseGigDate(londonDay);
         today.setHours(0, 0, 0, 0);
 
         const gigsRef = collection(db, "gigs");
@@ -187,7 +187,7 @@
 
             const venueLine = document.createElement("div");
             venueLine.className = "gig-venue";
-            venueLine.textContent = `${gig.venue}${gig.city ? `, ${gig.city}` : ""}`;
+            venueLine.textContent = [gig.venue, gig.city].filter(Boolean).join(", ");
 
             li.appendChild(date);
             content.appendChild(main);
@@ -218,6 +218,8 @@
 
             const pastEl = document.getElementById("past-gigs");
             const upcomingEl = document.getElementById("upcoming-gigs");
+            pastEl.replaceChildren();
+            upcomingEl.replaceChildren();
             const getGigSortTime = (gig, fallback = Number.MAX_SAFE_INTEGER) => {
                 const date = parseGigDate(gig.date);
                 return date ? date.getTime() : fallback;
@@ -230,9 +232,9 @@
                 }
 
                 const formattedDate = gigDateOnly
-                    ? gigDateOnly.toLocaleDateString("en-US", {
+                    ? gigDateOnly.toLocaleDateString("en-GB", {
                         year: "numeric",
-                        month: "long",
+                        month: "short",
                         day: "numeric"
                     })
                     : (gig.date || "Date TBC");
@@ -242,8 +244,8 @@
             const visibleGigs = gigEntries.filter(gig => !isGigHiddenFromEpk(gig));
 
             if (!visibleGigs.length) {
-                pastEl.innerHTML = `<li class="gig-empty">No past gigs.</li>`;
-                upcomingEl.innerHTML = `<li class="gig-empty">No upcoming gigs.</li>`;
+                pastEl.innerHTML = `<li class="gig-empty">No previous shows listed.</li>`;
+                upcomingEl.innerHTML = `<li class="gig-empty">No upcoming dates announced.</li>`;
             } else {
                 const pastGigs = [];
                 const upcomingGigs = [];
@@ -271,63 +273,25 @@
                     .forEach(gig => appendGigToList(gig, upcomingEl));
 
                 if (!pastEl.children.length) {
-                    pastEl.innerHTML = `<li class="gig-empty">No past gigs.</li>`;
+                    pastEl.innerHTML = `<li class="gig-empty">No previous shows listed.</li>`;
                 }
 
                 if (!upcomingEl.children.length) {
-                    upcomingEl.innerHTML = `<li class="gig-empty">No upcoming gigs.</li>`;
+                    upcomingEl.innerHTML = `<li class="gig-empty">No upcoming dates announced.</li>`;
                 }
             }
-        } catch (e) {
-            console.error("Error fetching gig history:", e);
-            const pastEl = document.getElementById("past-gigs");
-            const upcomingEl = document.getElementById("upcoming-gigs");
-            if (pastEl && upcomingEl) {
-                const message = isLocal
-                    ? "Local mode: could not load gig history from Firebase."
-                    : "Could not load gig history.";
-                pastEl.innerHTML = `<li class="gig-empty">${message}</li>`;
-                upcomingEl.innerHTML = `<li class="gig-empty">${message}</li>`;
+            const expand = document.getElementById('expand-shows');
+            const olderShows = Array.from(pastEl.querySelectorAll('.gig-item')).slice(4);
+            if (olderShows.length) {
+                expand.hidden = false;
+                const setExpanded = expanded => {
+                    olderShows.forEach(item => { item.hidden = !expanded; });
+                    expand.setAttribute('aria-expanded', String(expanded));
+                    expand.textContent = expanded ? 'Show fewer dates' : 'Show all ' + pastEl.children.length + ' dates';
+                };
+                setExpanded(false);
+                expand.addEventListener('click', () => setExpanded(expand.getAttribute('aria-expanded') !== 'true'));
             }
+        } catch {
+            // Keep the fallback message and live dates link if the feed is unavailable.
         }
-
-        const videos = document.querySelectorAll('video');
-        const carousel = document.getElementById('videoCarousel');
-        const videoTitle = document.getElementById('video-title');
-        const videoVenue = document.getElementById('video-venue');
-
-        videos.forEach(video => {
-            video.addEventListener('play', () => {
-                video.classList.add('is-video-playing');
-            });
-
-            video.addEventListener('pause', () => {
-                if (video.currentTime === 0 || video.ended) {
-                    video.classList.remove('is-video-playing');
-                }
-            });
-
-            video.addEventListener('ended', () => {
-                video.classList.remove('is-video-playing');
-            });
-        });
-
-        const updateVideoMeta = () => {
-            const activeItem = carousel.querySelector('.carousel-item.active');
-            if (!activeItem) {
-                return;
-            }
-
-            videoTitle.textContent = activeItem.dataset.title || 'Live Video';
-            videoVenue.textContent = activeItem.dataset.venue || 'Live performance';
-        };
-
-        carousel.addEventListener('slid.bs.carousel', () => {
-            videos.forEach(video => {
-                video.pause();
-                video.currentTime = 0;
-            });
-            updateVideoMeta();
-        });
-
-        updateVideoMeta();

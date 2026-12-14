@@ -18,7 +18,7 @@
 }
 .hero-shade {
   background: linear-gradient(180deg, rgba(0, 0, 0, .5), transparent 25%),
-    linear-gradient(0deg, rgba(0, 0, 0, .88), transparent 65%),
+    linear-gradient(0deg, rgba(0, 0, 0, .92), rgba(0, 0, 0, .48) 32%, transparent 60%),
     linear-gradient(90deg, rgba(0, 0, 0, .35), transparent 75%);
 }
 .eyebrow, #signup-note { color: #cccccc; }
@@ -129,4 +129,49 @@
     margin-top: 1.75rem;
     padding-top: 0;
   }
+}
+
+/* Keep the navigation and key actions legible on the concert photography. */
+.site-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
+.site-header { padding-block: .65rem; }
+.site-header.menu-open nav { max-height: calc(100dvh - 60px); overflow-y: auto; }
+.hero .eyebrow, .shows-heading .eyebrow { display: flex; align-items: center; gap: .9rem; color: var(--paper); }
+.hero .eyebrow::before, .shows-heading .eyebrow::before {
+  content: "";
+  width: 2.75rem;
+  height: 1px;
+  background: currentColor;
+}
+.hero-actions .button { min-height: 50px; min-width: 10rem; }
+.listen-now::before {
+  content: "";
+  border: .42em solid transparent;
+  border-right: 0;
+  border-left: .65em solid currentColor;
+  margin-right: .8em;
+}
+.hero-actions .button:not(.button-solid):not(:hover) { background: rgba(8,8,8,.45); }
+.next-show { border-block: 1px solid var(--line-strong); }
+#next-show-details { border-left: 1px solid var(--line-strong); padding-left: 2rem; overflow-wrap: anywhere; }
+#next-show-details time { color: var(--paper); }
+#next-show-details a:hover, .connect-links a:hover { text-decoration: underline; text-underline-offset: .25em; }
+.release-feature { margin-bottom: 0; }
+.release-copy { overflow-wrap: anywhere; }
+.streaming-links { display: grid; gap: 0; border-top: 1px solid var(--line-strong); }
+.streaming-links a { display: flex; justify-content: space-between; align-items: center; padding: .85rem .5rem; transition: padding .2s, background .2s; }
+.streaming-links a:hover, .streaming-links a:focus-visible { padding-left: 1rem; background: #1b1b1b; }
+@media (min-width: 801px) {
+  .hero { min-height: max(100svh, 30rem); }
+  .hero-copy { bottom: max(5rem, 9vh); }
+  .hero h1 { font-size: min(10.5vw, 10rem); gap: .18em; text-shadow: 0 2px 16px rgba(0,0,0,.65); }
+}
+@media (max-width: 800px) {
+  .site-header { padding-block: 8px; }
+  .hero .eyebrow { font-size: clamp(.57rem, 2.8vw, .65rem); letter-spacing: .12em; }
+  .hero .eyebrow::before { display: none; }
+  .hero-actions .button { min-width: 0; font-size: clamp(.68rem, 3vw, .78rem); letter-spacing: .09em; }
+  .hero-copy { padding-inline: 1.2rem; }
+  .next-show { grid-template-columns: minmax(0,1fr); }
+  #next-show-details { border: 0; padding: 0; }
+  .next-show .button { justify-self: stretch; }
 }

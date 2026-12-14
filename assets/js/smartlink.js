@@ -65,7 +65,7 @@ import { requestedCampaignSlug as resolveCampaignSlug } from './campaign-route.j
 
       try {
         const parsed = new URL(normalizedValue, window.location.href);
-        if (parsed.protocol === "http:" || parsed.protocol === "https:") {
+        if (!parsed.username && !parsed.password && ["http:", "https:"].includes(parsed.protocol)) {
           return parsed.href;
         }
       } catch (error) {
@@ -89,7 +89,8 @@ import { requestedCampaignSlug as resolveCampaignSlug } from './campaign-route.j
       pagePath,
       pageName,
       isDisabled: isFileMode,
-      getContext: () => ({        campaign: activeCampaign?.title || queryCampaign,
+      getContext: () => ({
+        campaign: activeCampaign?.title || queryCampaign,
         campaignSlug: activeCampaign?.slug || requestedCampaignSlug,
         source,
         medium,
@@ -99,7 +100,7 @@ import { requestedCampaignSlug as resolveCampaignSlug } from './campaign-route.j
     const { submitEmailSignup } = createEmailSignupService({
       db,
       doc,
-      setDoc,
+      setDoc, serverTimestamp,
       getContext: () => ({
         pageName,
         pagePath,
@@ -440,6 +441,7 @@ import { requestedCampaignSlug as resolveCampaignSlug } from './campaign-route.j
 
       elements.emailSignupForm.addEventListener("submit", async (event) => {
         event.preventDefault();
+        if (elements.emailSignupSubmit.disabled) return;
         const email = elements.emailSignupInput.value.trim();
 
         if (!isValidEmailAddress(email)) {
@@ -464,8 +466,7 @@ import { requestedCampaignSlug as resolveCampaignSlug } from './campaign-route.j
           setEmailSignupStatus("Thanks, you’re on the list.", "is-success");
           elements.emailSignupForm.reset();
         } catch (error) {
-          console.error("Email signup failed:", error);
-          setEmailSignupStatus(error?.message || "Could not save your signup right now.", "is-error");
+          setEmailSignupStatus("We couldn’t add that address. If you’ve joined before, no further action is needed.", "is-error");
         } finally {
           elements.emailSignupSubmit.disabled = false;
         }

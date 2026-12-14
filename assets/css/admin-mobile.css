@@ -30,11 +30,11 @@
   .admin-refresh .manager-toolbar-actions .btn { min-height:44px; }
   .admin-refresh .helper-copy { font-size:12px; line-height:1.5; }
   .admin-refresh #overview-cards { gap:0; }
-  .admin-refresh #overview-cards .manager-card { padding:16px; border-bottom:1px solid #292929; }
+  .admin-refresh #overview-cards .manager-card { padding:16px; border-bottom:1px solid var(--line); }
   .admin-refresh #overview-cards h3 { font-size:28px; margin:10px 0 6px; }
-  .analytics-subnav { margin:0 0 16px; padding:4px; background:#171717; border:1px solid #292929; border-radius:10px; gap:4px; }
+  .analytics-subnav { margin:0 0 16px; padding:4px; background:var(--bg-panel); border:1px solid var(--line); border-radius:10px; gap:4px; }
   .analytics-subnav button { flex:1; min-height:42px; padding:8px; border:0; border-radius:7px; font-size:14px; }
-  .analytics-subnav button.active { background:#303030; color:#fff; }
+  .analytics-subnav button.active { background:var(--tint); color:var(--accent-strong); }
   #analytics-insights { gap:16px; }
   .admin-refresh .insight-disclosure > h3 { padding:14px 14px 10px; font-size:13px; }
   .admin-refresh .insight-filters .control-stack { padding:0 14px 14px; display:grid; gap:12px; }
@@ -51,7 +51,7 @@
   [data-insight-section="reports"] .helper-copy { grid-column:1/-1; padding-top:4px; }
   .insight-own-visits { padding:12px 14px; }
   .insight-own-visits label { align-items:flex-start; line-height:1.5; }
-  .insight-own-visits input { width:18px; height:18px; flex:none; margin-top:1px; accent-color:#ddd; }
+  .insight-own-visits input { width:18px; height:18px; flex:none; margin-top:1px; accent-color:var(--accent); }
   .admin-refresh #analytics-page #stats-grid { gap:10px; margin-bottom:16px; }
   .admin-refresh #analytics-page .stat-card { padding:14px; border-radius:10px; }
   .admin-refresh #analytics-page .stat-card .label { font-size:10px; letter-spacing:.04em; }

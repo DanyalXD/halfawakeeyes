@@ -90,3 +90,29 @@ a:focus-visible, button:focus-visible { outline: 2px solid #ffffff; outline-offs
   *, *::before, *::after { transition: none !important; }
   .link-card:hover, .social-link:hover, .link-card:hover .link-arrow { transform: none; }
 }
+
+/* Use the band portrait as the masthead and keep link labels scannable. */
+.links-page { --paper: #efeee9; }
+.links-page .profile-shell { border-radius: 0; }
+.links-page .title { font: 400 clamp(2.65rem, 11vw, 4.75rem)/1 var(--font-display); text-transform: uppercase; letter-spacing: -.01em; }
+.links-page .subtitle, .links-page .section-heading { font: 400 .76rem/1.5 var(--font-label); letter-spacing: .16em; }
+.links-page .section-links { gap: 0; border-top: 1px solid var(--line-strong); }
+.links-page .link-card, .links-page .link-thumb, .links-page .signup-shell, .links-page .signup-form-row, .links-page .signup-input, .links-page .signup-submit { border-radius: 0; }
+.links-page .link-card { border: 0; border-bottom: 1px solid var(--line); background: transparent; padding: .95rem .35rem; }
+.links-page .link-card:hover { transform: none; background: #ffffff0b; }
+.links-page .link-card.primary { background: var(--paper); padding-inline: 1rem; color: var(--ink); }
+.links-page .link-card.primary :is(.link-title,.link-arrow,.link-meta,.kicker,.link-thumb) { color: var(--ink); }
+.links-page .link-title { font: 500 1.15rem/1.3 var(--font-label); }
+.links-page .link-thumb { border: 0; }
+.links-page .signup-shell { padding: 1.25rem; background: #141414; }
+.links-page .signup-title { font: 400 2.05rem/1.1 var(--font-display); text-transform: uppercase; }
+.links-page .signup-status.is-success, .signup-status.is-success { padding-block: .8rem; }
+.fallback-link { display: block; padding: .9rem; text-align: center; color: var(--paper); border: 1px solid var(--line-strong); }
+@media (min-width: 970px) {
+  .links-page .page { max-width: 1200px; width: 90%; padding-block: 4rem; }
+  .links-page .profile-shell { width: 100%; display: grid; grid-template-columns: minmax(0,1.1fr) minmax(0,1fr); gap: 1.5rem 5vw; align-items: start; padding: 0; overflow: visible; }
+  .links-page .profile-top { grid-row: 1 / span 2; margin: 0; position: sticky; top: 2rem; }
+  .links-page .avatar { width: 100%; margin: 0; aspect-ratio: 1.2; }
+  .links-page .link-stack, .links-page .signup-shell { margin: 0; grid-column: 2; width: 100%; }
+  .links-page .title { font-size: 5.35vw; }
+}

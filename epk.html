@@ -2,7 +2,7 @@
 <html lang="en">
 
 <head>
-    <meta charset="UTF-8">
+    <meta charset="UTF-8"><meta name="referrer" content="strict-origin-when-cross-origin"><meta http-equiv="Content-Security-Policy" content="base-uri 'self'; object-src 'none'; form-action 'self'">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>EPK | Half Awake Eyes</title>
     <meta name="description" content="The official Half Awake Eyes electronic press kit: biography, music, live footage, show history, press photos, technical requirements, and booking contact.">
@@ -23,21 +23,11 @@
     <meta name="twitter:image" content="https://halfawakeeyes.co.uk/assets/images/slay-hero-1280.jpg">
     <link rel="icon" type="image/x-icon" href="assets/images/favicon.ico">
     <link rel="apple-touch-icon" href="assets/images/logo.jpg">
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link rel="preconnect" href="https://cdn.jsdelivr.net">
-    <link rel="preconnect" href="https://open.spotify.com">
     <link rel="preconnect" href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com">
-    <link rel="preload" as="image" href="assets/images/slay-hero-1280.jpg" imagesrcset="assets/images/slay-hero-640.jpg 640w, assets/images/slay-hero-1280.jpg 1280w, assets/images/slay-hero-1920.jpg 1920w" imagesizes="100vw" fetchpriority="high">
-    <link
-        href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600&family=Source+Sans+3:wght@400;500;600&family=Source+Sans+Pro:wght@400;600&display=swap"
-        rel="stylesheet">
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js" defer></script>
-
-      <link rel="stylesheet" href="assets/css/theme.css?v=20260725-public-theme" />
-      <link rel="stylesheet" href="assets/css/index.css?v=20260726-section-gradient" />
-      <link rel="stylesheet" href="assets/css/epk-monochrome.css?v=20261005-mobile-highlights" />
+    <link rel="preload" as="image" href="assets/images/slay-hero-1280.webp" imagesrcset="assets/images/slay-hero-640.webp 640w, assets/images/slay-hero-1280.webp 1280w, assets/images/slay-hero-1920.webp 1920w" imagesizes="(max-width: 760px) 100vw, 52vw" fetchpriority="high">
+      <link rel="stylesheet" href="assets/css/theme.css?v=20261214-fans" />
+      <link rel="stylesheet" href="assets/css/site.css?v=20260905-home" />
+      <link rel="stylesheet" href="assets/css/epk-monochrome.css?v=20261214-fans" />
     <script type="application/ld+json">
     {
         "@context": "https://schema.org",
@@ -144,317 +134,164 @@
 </head>
 
 <body>
-    <a class="epk-skip" href="#main">Skip to press kit</a>
+    <a class="skip-link" href="#main">Skip to press kit</a>
     <header class="site-header">
-        <a class="wordmark" href="index.html" aria-label="Half Awake Eyes homepage">Half Awake Eyes</a>
+        <a class="wordmark" href="index.html" aria-label="Half Awake Eyes homepage">
+            <img src="assets/images/hae-logo-white.png" width="22" height="32" alt=""> Half Awake Eyes
+        </a>
         <button class="nav-toggle" type="button" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav"><span></span><span></span></button>
-        <nav id="site-nav" aria-label="EPK sections">
-            <a href="#release">Release</a>
-            <a href="#about">About</a>
-            <a href="#videos">Videos</a>
-            <a href="#gigs">Gig History</a>
-            <a href="#resources">Resources</a>
-            <a href="#contact">Contact</a>
+        <nav id="site-nav" aria-label="Press kit sections">
+            <a href="#about">Bio</a>
+            <a href="#release">Music</a>
+            <a href="#videos">Live video</a>
+            <a href="#gigs">Shows</a>
+            <a href="#resources">Press assets</a>
+            <a class="booking" href="#contact">Booking <span aria-hidden="true">↓</span></a>
         </nav>
-    </header>
-    <header id="top-hero">
-        <picture class="epk-hero-image">
-            <img src="assets/images/slay-hero-1280.jpg" srcset="assets/images/slay-hero-640.jpg 640w, assets/images/slay-hero-1280.jpg 1280w, assets/images/slay-hero-1920.jpg 1920w" sizes="100vw" width="3846" height="3794" alt="Half Awake Eyes at Slay in Glasgow" fetchpriority="high" decoding="async">
-        </picture>
-        <div class="hero-panel">
-            <div class="hero-panel-top">
-                <div class="hero-heading">
-                    <p class="epk-eyebrow">Electronic press kit</p>
-                    <h1>Half Awake Eyes</h1>
-                    <p class="subtitle">Alternative Metal | Glasgow, Scotland</p>
-                    <div class="hero-actions">
-                        <a class="hero-button primary" href="mailto:halfawakeeyes@gmail.com">Booking enquiries <span aria-hidden="true">&nearr;</span></a>
-                        <a class="hero-button" href="#resources">Press materials <span aria-hidden="true">&darr;</span></a>
-                    </div>
-                </div>
-            </div>
-        </div>
     </header>
 
     <main id="main">
-    <div class="epk-highlights" aria-label="Band highlights">
-        <div><span>On air</span><strong>BBC Introducing Scotland</strong></div>
-        <div><span>On stage</span><strong>Support for Casey &amp; The Cost</strong></div>
-        <div><span>On record</span><strong>Debut EP &middot; February 2026</strong></div>
-    </div>
-    <section id="release">
-        <div class="section-panel">
-            <div class="section-heading">
-                <span class="section-tag">01 Release</span>
-                <div class="section-divider"></div>
+        <section id="top-hero" aria-labelledby="band-name">
+            <div class="intro">
+                <p class="kicker">Electronic press kit</p>
+                <h1 id="band-name">Half <br>Awake <br>Eyes</h1>
+                <p class="origin">Alternative metal <span aria-hidden="true">/</span> Glasgow, Scotland</p>
+                <div class="actions">
+                    <a class="action solid" href="#videos"><span class="play" aria-hidden="true"></span>Watch live</a>
+                    <a class="action" href="mailto:halfawakeeyes@gmail.com">Book the band <span aria-hidden="true">↗</span></a>
+                </div>
             </div>
-            <div class="release-spotlight">
+            <figure class="portrait" aria-label="Band photographs">
+                <img id="band-photo" src="assets/images/slay-hero-1280.webp"
+                     srcset="assets/images/slay-hero-640.webp 640w, assets/images/slay-hero-1280.webp 1280w, assets/images/slay-hero-1920.webp 1920w"
+                     sizes="(max-width: 760px) 100vw, 52vw" width="1280" height="1263"
+                     alt="Half Awake Eyes at Slay in Glasgow" fetchpriority="high">
+                <figcaption hidden>
+                    <span id="photo-count" aria-live="polite" aria-atomic="true">01 / 03</span>
+                    <button type="button" aria-label="Previous band photo" data-step="-1">←</button>
+                    <button type="button" aria-label="Next band photo" data-step="1">→</button>
+                </figcaption>
+            </figure>
+        </section>
+
+        <nav class="shortcuts" aria-label="Quick access">
+            <a href="https://drive.google.com/drive/folders/1dFLq35JkF_NyhJypMFzKlsc7iXehKnWJ?usp=sharing" target="_blank" rel="noopener noreferrer">Press photos <span aria-hidden="true">↗</span></a>
+            <a href="https://drive.google.com/file/d/17e3-Qarq7WukVpIeMCu_jQhFZtXjb_Uu/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Technical rider <span aria-hidden="true">↗</span></a>
+            <a href="#about">Band biography <span aria-hidden="true">↓</span></a>
+        </nav>
+
+        <section id="about" class="wrap bio-grid" aria-labelledby="bio-title">
+            <div>
+                <h2 id="bio-title">Biography</h2>
+                <div id="biography">
+                    <p>Half Awake Eyes are a four-piece alternative metal band from Glasgow, Scotland. Since forming in late 2024, they’ve built their sound around the contrast between quiet, atmospheric passages and heavy, rhythmically intricate riffs.</p>
+                    <p>The band released their self-titled debut EP on 11 February 2026. The six-track record includes “Dispossession”, which received airplay on BBC Introducing Scotland.</p>
+                    <p>Half Awake Eyes have supported The Cost at G2 and played Metal 2 the Masses. On 23 September 2026, they opened for Casey at Slay in Glasgow for the tenth anniversary of <em>Love Is Not Enough</em>.</p>
+                </div>
+                <button class="copy" type="button" data-copy="biography" hidden>Copy biography</button>
+                <span class="feedback" role="status"></span>
+            </div>
+            <aside aria-labelledby="members">
+                <h3 id="members" class="kicker">Line-up</h3>
+                <dl>
+                    <div><dt>Christopher Winstone</dt><dd>Vocals</dd></div>
+                    <div><dt>Danyal Butt</dt><dd>Guitar</dd></div>
+                    <div><dt>Iain McCreath</dt><dd>Drums</dd></div>
+                    <div><dt>Byron Hope Grant</dt><dd>Bass &amp; backing vocals</dd></div>
+                </dl>
+            </aside>
+        </section>
+        <div class="paper">
+            <section id="release" class="wrap release" aria-labelledby="ep-title">
+                <img src="assets/images/ep-cover-800.webp" alt="Half Awake Eyes EP artwork" width="800" height="800" loading="lazy">
                 <div>
-                    <span class="release-kicker">Half Awake Eyes / Debut EP</span>
-                    <h2 class="release-title">Debut EP out now</h2>
-                    <p class="section-intro">A first statement from Half Awake Eyes: heavy, atmospheric, and emotionally sharp, with enough space and tension to stand out from more one-note modern metal releases.</p>
-                    <div class="release-meta">
-                        <div class="release-meta-item">
-                            <span>Released</span>
-                            11 February 2026
-                        </div>
-                        <div class="release-meta-item">
-                            <span>Standout Track</span>
-                            Dispossession
-                        </div>
-                        <div class="release-meta-item">
-                            <span>For Fans Of</span>
-                            Modern alt metal with atmosphere
-                        </div>
-                    </div>
-                    <div class="hero-actions">
-                        <a class="hero-button primary" href="https://open.spotify.com/album/1McajSMOYTvWAYRFi19CG2?si=QpD9D5NfTAClj6vfGi3mow" target="_blank" rel="noopener noreferrer">Stream the EP</a>
-                        <a class="hero-button" href="#contact">Book or Request Info</a>
+                    <p class="kicker">Debut EP</p>
+                    <h2 id="ep-title">Half Awake Eyes</h2>
+                    <p>11 February 2026 &nbsp;·&nbsp; 6 tracks</p>
+                    <p>Start with “Dispossession” or watch the band play “The Taste of Death” live at Glasgow’s Classic Grand.</p>
+                    <div class="actions">
+                        <a class="action solid" href="https://open.spotify.com/album/1McajSMOYTvWAYRFi19CG2" target="_blank" rel="noopener noreferrer">Spotify <span aria-hidden="true">↗</span></a>
+                        <a class="action" href="https://halfawakeeyes.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp <span aria-hidden="true">↗</span></a>
                     </div>
                 </div>
-            </div>
+            </section>
         </div>
-    </section>
 
-    <section id="about">
-        <img class="epk-section-photo" src="assets/images/slay-contact-1920.jpg" srcset="assets/images/slay-contact-960.jpg 960w, assets/images/slay-contact-1920.jpg 1920w" sizes="100vw" alt="" loading="lazy" decoding="async">
-        <div class="section-panel">
-            <div class="about-layout">
+        <section id="videos" class="wrap" aria-labelledby="video-heading">
+            <h2 id="video-heading">Live footage</h2>
+            <p class="warning" role="note">Some performances contain flashing lights.</p>
+            <div class="videos-layout">
+                <figure>
+                    <video id="live-player" controls playsinline preload="none" poster="assets/images/gig-photo.jpeg"
+                           src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/expire.mp4" data-title="Expire" aria-label="Expire live at Hug and Pint, Glasgow"></video>
+                    <figcaption id="video-caption" aria-live="polite">Expire · Hug and Pint, Glasgow</figcaption>
+                    <a id="video-fallback" href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/expire.mp4" hidden>Open the video directly ↗</a>
+                </figure>
+                <div class="playlist" aria-label="Live performances">
+                <a href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/expire.mp4" aria-controls="live-player" aria-current="true">
+                    <span class="track-number">01</span><span class="track-name">Expire</span><small>Hug and Pint</small>
+                </a>
+                <a href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Hug%20N%20Pint%20-%20Severance.mp4" aria-controls="live-player">
+                    <span class="track-number">02</span><span class="track-name">Severance</span><small>Hug and Pint</small>
+                </a>
+                <a href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20Machine.mp4" aria-controls="live-player">
+                    <span class="track-number">03</span><span class="track-name">Machine</span><small>Classic Grand</small>
+                </a>
+                <a href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20Malice.mp4" aria-controls="live-player">
+                    <span class="track-number">04</span><span class="track-name">Malice</span><small>Classic Grand</small>
+                </a>
+                <a href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20The%20Taste%20of%20Death.mp4" aria-controls="live-player">
+                    <span class="track-number">05</span><span class="track-name">The Taste of Death</span><small>Classic Grand</small>
+                </a>
+                <a href="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20Atrophy.mp4" aria-controls="live-player">
+                    <span class="track-number">06</span><span class="track-name">Atrophy</span><small>Classic Grand</small>
+                </a>
+                </div>
+            </div>
+        </section>
+
+        <section id="gigs" class="wrap" aria-labelledby="shows-title">
+            <h2 id="shows-title">Shows</h2>
+            <div class="dates">
                 <div>
-                    <div class="section-heading">
-                        <span class="section-tag">02 About</span>
-                        <h2>Atmosphere.<br>Weight. Tension.</h2>
-                        <p class="section-intro">Everything a promoter, venue, festival booker, journalist, or collaborator needs in one place.</p>
-                        <div class="section-divider"></div>
-                    </div>
-                    <p>Half Awake Eyes are an alternative metal band from Glasgow, formed in late 2024. Blending crushing riffs with intricate rhythm work and dynamic, emotive vocals, the band create music that balances atmosphere and intensity, prioritising feel, space, and storytelling over constant heaviness.<br><br>
-                        Since forming, the band have built strong early momentum through a DIY approach and consistent live activity. Their track "Dispossession" received airplay on BBC Introducing Scotland, marking an early milestone. Live highlights include supporting The Cost at G2 and appearances at Metal 2 the Masses. On 23 September 2026, the band supported Casey at Slay, Glasgow, for the 10th anniversary of <em>Love Is Not Enough</em>.<br><br>
-                        Half Awake Eyes released their debut EP on the 11th of February 2026.</p>
+                    <h3 class="kicker">Upcoming</h3>
+                    <ul id="upcoming-gigs" aria-live="polite"><li><a href="live-dates/">View live dates ↗</a></li></ul>
                 </div>
-                <aside class="about-rail">
-                    <div class="info-strip">
-                        <div class="info-row">
-                            <span>Base</span>
-                            <strong>Glasgow, Scotland</strong>
-                        </div>
-                        <div class="info-row">
-                            <span>Sound</span>
-                            <strong>Alternative metal with atmosphere, weight, and melodic tension</strong>
-                        </div>
-                        <div class="info-row">
-                            <span>Members</span>
-                            <div class="info-members">
-                                <strong>Christopher Winstone - vocals</strong>
-                                <strong>Danyal Butt - guitar</strong>
-                                <strong>Iain McCreath - drums</strong>
-                                <strong>Byron Hope Grant - bass and backing vocals</strong>
-                            </div>
-                        </div>
-                        <div class="info-row">
-                            <span>Recent Momentum</span>
-                            <strong>BBC Introducing Scotland airplay and support slots with Casey and The Cost</strong>
-                        </div>
-                    </div>
-                    <div class="side-note">Built for promoters looking for a modern heavy band with clear live intent, strong visuals, and early momentum already translating into bookings.</div>
-                </aside>
-            </div>
-        </div>
-    </section>
-
-    <section id="videos">
-        <div class="section-panel">
-            <div class="video-layout">
-                <div class="video-copy">
-                    <div class="section-heading">
-                        <span class="section-tag">03 Videos</span>
-                        <h2>Live Videos</h2>
-                        <p class="section-intro">Recent live footage showing atmosphere, weight, and how the material lands in the room.</p>
-                        <div class="section-divider"></div>
-                    </div>
-                    <div class="content-warning" role="note">
-                        <strong>Content warning</strong>
-                        Flashing lights in some videos.
-                    </div>
-                </div>
-
-                <div class="video-shell">
-                    <div class="video-overlay">
-                        <div class="video-overlay-label">Live recording</div>
-                        <h3 class="video-overlay-title" id="video-title">Expire</h3>
-                        <div class="video-overlay-venue" id="video-venue">Hug and Pint, Glasgow</div>
-                    </div>
-
-                    <div id="videoCarousel" class="carousel slide" data-bs-ride="false">
-                        <div class="carousel-indicators">
-                            <button type="button" data-bs-target="#videoCarousel" data-bs-slide-to="0" class="active"
-                                aria-label="Slide 1"></button>
-                            <button type="button" data-bs-target="#videoCarousel" data-bs-slide-to="1"
-                                aria-label="Slide 2"></button>
-                            <button type="button" data-bs-target="#videoCarousel" data-bs-slide-to="2"
-                                aria-label="Slide 3"></button>
-                            <button type="button" data-bs-target="#videoCarousel" data-bs-slide-to="3"
-                                aria-label="Slide 4"></button>
-                            <button type="button" data-bs-target="#videoCarousel" data-bs-slide-to="4"
-                                aria-label="Slide 5"></button>
-                            <button type="button" data-bs-target="#videoCarousel" data-bs-slide-to="5"
-                                aria-label="Slide 6"></button>
-                        </div>
-
-                        <div class="carousel-inner">
-                            <div class="carousel-item active" data-title="Expire" data-venue="Hug and Pint, Glasgow" data-copy="A live clip of Expire, adding another look at the band's atmosphere and weight onstage.">
-                                <div class="ratio ratio-16x9 video-16x9">
-                                    <video controls preload="metadata" playsinline poster="assets/images/gig-photo.jpeg" data-title="Expire" aria-label="Expire live at Hug and Pint, Glasgow">
-                                        <source src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/expire.mp4" type="video/mp4">
-                                    </video>
-                                </div>
-                            </div>
-
-                            <div class="carousel-item" data-title="Severance" data-venue="Hug and Pint, Glasgow" data-copy="A live cut with the band leaning into atmosphere and tension before the heavier impact lands.">
-                                <div class="ratio ratio-16x9">
-                                    <video controls preload="metadata" playsinline poster="assets/images/gig-photo.jpeg" data-title="Severance" aria-label="Severance live at Hug and Pint, Glasgow">
-                                        <source src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Hug%20N%20Pint%20-%20Severance.mp4" type="video/mp4">
-                                    </video>
-                                </div>
-                            </div>
-
-                            <div class="carousel-item" data-title="Machine" data-venue="Classic Grand, Glasgow" data-copy="A sharper, driving live performance clip that shows the band's rhythmic weight and stage dynamic.">
-                                <div class="ratio ratio-16x9">
-                                    <video controls preload="metadata" playsinline poster="assets/images/gig-photo.jpeg" data-title="Machine" aria-label="Machine live at Classic Grand, Glasgow">
-                                        <source src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20Machine.mp4" type="video/mp4">
-                                    </video>
-                                </div>
-                            </div>
-
-                            <div class="carousel-item" data-title="Malice" data-venue="Classic Grand, Glasgow" data-copy="A darker live moment with a more aggressive edge, useful for getting a quick sense of the band's heavier side.">
-                                <div class="ratio ratio-16x9 video-16x9">
-                                    <video controls preload="metadata" playsinline poster="assets/images/gig-photo.jpeg" data-title="Malice" aria-label="Malice live at Classic Grand, Glasgow">
-                                        <source src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20Malice.mp4" type="video/mp4">
-                                    </video>
-                                </div>
-                            </div>
-
-                            <div class="carousel-item" data-title="The Taste of Death" data-venue="Classic Grand, Glasgow" data-copy="A live excerpt that highlights the band's contrast between space, melody, and impact.">
-                                <div class="ratio ratio-16x9">
-                                    <video controls preload="metadata" playsinline poster="assets/images/gig-photo.jpeg" data-title="The Taste of Death" aria-label="The Taste of Death live at Classic Grand, Glasgow">
-                                        <source src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20The%20Taste%20of%20Death.mp4" type="video/mp4">
-                                    </video>
-                                </div>
-                            </div>
-
-                            <div class="carousel-item" data-title="Atrophy" data-venue="Classic Grand, Glasgow" data-copy="A final live snapshot that rounds out the set with another look at the band's onstage intensity.">
-                                <div class="ratio ratio-16x9 video-16x9">
-                                    <video controls preload="metadata" playsinline poster="assets/images/gig-photo.jpeg" data-title="Atrophy" aria-label="Atrophy live at Classic Grand, Glasgow">
-                                        <source src="https://halfawakeeyes.s3.eu-west-2.amazonaws.com/Classic%20Grand%20-%20Atrophy.mp4" type="video/mp4">
-                                    </video>
-                                </div>
-                            </div>
-                        </div>
-
-                        <button class="carousel-control-prev" type="button" data-bs-target="#videoCarousel" data-bs-slide="prev" aria-label="Previous live video">
-                            <span class="carousel-control-prev-icon"></span>
-                        </button>
-                        <button class="carousel-control-next" type="button" data-bs-target="#videoCarousel" data-bs-slide="next" aria-label="Next live video">
-                            <span class="carousel-control-next-icon"></span>
-                        </button>
-                    </div>
-                    <div class="video-nav-note">Use arrows or markers to browse 6 live clips</div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="gigs">
-        <img class="epk-section-photo" src="assets/images/gig-photo.jpeg" alt="" loading="lazy" decoding="async">
-        <div class="section-panel">
-            <div class="gigs-layout">
-                <div class="gigs-copy">
-                    <div class="section-heading">
-                        <span class="section-tag">04 Gig History</span>
-                        <h2>Gig History</h2>
-                        <p class="section-intro">Recent shows and upcoming appearances for promoters tracking activity and draw.</p>
-                        <div class="section-divider"></div>
-                    </div>
-                </div>
-                <div class="gig-columns">
-                    <div class="gig-column">
-                        <div class="gig-heading">Past</div>
-                        <ul id="past-gigs" class="gig-list"></ul>
-                    </div>
-                    <div class="gig-column">
-                        <div class="gig-heading">Upcoming</div>
-                        <ul id="upcoming-gigs" class="gig-list"></ul>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="resources">
-        <div class="section-panel">
-            <div class="resource-layout">
                 <div>
-                    <div class="section-heading">
-                        <span class="section-tag">05 Resources & Contact</span>
-                        <h2>Resources & Contact</h2>
-                        <p class="section-intro">Quick access to the materials most often requested by promoters, venues, and press, along with direct contact points for booking and social discovery.</p>
-                        <div class="section-divider"></div>
-                    </div>
-                </div>
-                <div class="closing-stack">
-                    <div class="closing-group">
-                        <h3 class="closing-subheading">Resources</h3>
-                        <div class="resource-grid">
-                            <article class="resource-card">
-                                <h3>Press photography</h3>
-                                <p>Download high-resolution promotional photos suitable for press use, posters, and show announcements.</p>
-                                <a class="download-link"
-                                    href="https://drive.google.com/drive/folders/1dFLq35JkF_NyhJypMFzKlsc7iXehKnWJ?usp=sharing"
-                                    target="_blank" rel="noopener noreferrer">
-                                    View & Download Photos
-                                </a>
-                            </article>
-                            <article class="resource-card">
-                                <h3>Technical Requirements</h3>
-                                <p>For promoters and venues, refer to the stage plot and input list before confirming show logistics.</p>
-                                <a class="download-link"
-                                    href="https://drive.google.com/file/d/17e3-Qarq7WukVpIeMCu_jQhFZtXjb_Uu/view?usp=drive_link"
-                                    target="_blank" rel="noopener noreferrer">
-                                    Download Tech Requirements
-                                </a>
-                            </article>
-                        </div>
-                    </div>
-                    <div class="closing-group" id="contact">
-                        <h3 class="closing-subheading">Contact & Social</h3>
-                        <div class="contact-grid">
-                            <article class="contact-card">
-                                <h3>Booking & Inquiries</h3>
-                                <p><a href="mailto:halfawakeeyes@gmail.com">halfawakeeyes@gmail.com</a></p>
-                            </article>
-                            <article class="contact-card">
-                                <h3>Instagram</h3>
-                                <p><a href="https://instagram.com/halfawakeeyes" target="_blank" rel="noopener noreferrer">@halfawakeeyes</a></p>
-                            </article>
-                            <article class="contact-card">
-                                <h3>Facebook</h3>
-                                <p><a href="https://www.facebook.com/halfawakeeyes" target="_blank" rel="noopener noreferrer">facebook.com/halfawakeeyes</a></p>
-                            </article>
-                        </div>
-                    </div>
+                    <h3 class="kicker">Past shows</h3>
+                    <ul id="past-gigs"><li class="gig-empty">Show history is unavailable right now.</li></ul>
+                    <button type="button" class="copy" id="expand-shows" aria-controls="past-gigs" aria-expanded="false" hidden>Show all dates</button>
                 </div>
             </div>
+        </section>
+
+        <div class="paper">
+            <section id="resources" class="wrap assets" aria-labelledby="assets-heading">
+                <h2 id="assets-heading">Press assets</h2>
+                <div>
+                    <a href="https://drive.google.com/drive/folders/1dFLq35JkF_NyhJypMFzKlsc7iXehKnWJ?usp=sharing" target="_blank" rel="noopener noreferrer">Press photography <small>High resolution</small><span aria-hidden="true">↗</span></a>
+                    <a href="https://drive.google.com/file/d/17e3-Qarq7WukVpIeMCu_jQhFZtXjb_Uu/view?usp=drive_link" target="_blank" rel="noopener noreferrer">Technical rider <small>Stage plot &amp; input list</small><span aria-hidden="true">↗</span></a>
+                    <a href="assets/images/hae-logo-white.png" download="Half-Awake-Eyes-white.png">Band logo <small>White PNG</small><span aria-hidden="true">↓</span></a>
+                    <a href="assets/images/hae-ep-cover.jpg" download="Half-Awake-Eyes-EP.jpg">EP artwork <small>JPG</small><span aria-hidden="true">↓</span></a>
+                </div>
+            </section>
         </div>
-    </section>
+        <section id="contact" aria-labelledby="contact-title">
+            <div class="wrap">
+                <h2 class="kicker" id="contact-title">Press &amp; booking</h2>
+                <a id="email" href="mailto:halfawakeeyes@gmail.com">halfawakeeyes@gmail.com</a>
+                <div><button class="copy" type="button" data-copy="email" hidden>Copy email</button><span class="feedback" role="status"></span></div>
+                <div class="social">
+                    <a href="https://instagram.com/halfawakeeyes" target="_blank" rel="noopener noreferrer">Instagram ↗</a>
+                    <a href="https://www.facebook.com/halfawakeeyes" target="_blank" rel="noopener noreferrer">Facebook ↗</a>
+                </div>
+            </div>
+        </section>
     </main>
-
-    <footer class="site-footer">
-        <a class="wordmark" href="#top-hero">Half Awake Eyes</a>
-        <p>Glasgow, Scotland</p>
-        <div><a href="privacy.html">Privacy</a><span>&copy; <span data-current-year></span></span></div>
-    </footer>
-  <script src="assets/js/current-year.js"></script>
-  <script src="assets/js/site.js"></script>
-  <script type="module" src="assets/js/index.js?v=20261005-single-nav"></script>
+    <footer><a href="#main">Back to top ↑</a><a href="privacy.html">Privacy</a></footer>
+    <script src="assets/js/site.js"></script>
+    <script src="assets/js/epk.js?v=20261214-gallery" defer></script>
+    <script src="assets/js/live-player.js?v=20261214" defer></script>
+    <script type="module" src="assets/js/index.js?v=20261214-press"></script>
 </body>
-
 </html>

@@ -17,7 +17,7 @@ async function initialise() {
     ]);
     const db = getFirestore(initializeApp(firebaseConfig));
     const context = { ...getTrackingParams(), pageName: 'join', pagePath: location.pathname, section: 'mailing-list' };
-    const service = createEmailSignupService({ db, doc, setDoc, getContext: () => context });
+    const service = createEmailSignupService({ db, doc, setDoc, serverTimestamp, getContext: () => context });
     const analytics = createSiteAnalytics({serverTimestamp, db, doc, setDoc, pageName: context.pageName, pagePath: context.pagePath,
       isDisabled: ['localhost', '127.0.0.1', ''].includes(location.hostname), getContext: () => context });
     void analytics.logPageViewOnce();
@@ -44,7 +44,7 @@ async function initialise() {
         form.querySelector('label').hidden = true;
         setStatus('Thanks for joining. Keep an eye on your inbox for news from the band.');
       } catch {
-        setStatus('We couldn’t save your signup. Please try again in a moment.', true);
+        setStatus('We couldn’t add that address. If you’ve joined before, no further action is needed.', true);
         button.disabled = false;
         button.textContent = 'Join the list';
       } finally {

@@ -602,9 +602,7 @@ h1 {
     display: none;
   }
 
-  #ticket-continue {
-    display: none !important;
-  }
+  .ticket-shell { padding-bottom: 1.5rem; }
 
   .sticky-cta-shell {
     display: block;
@@ -638,3 +636,38 @@ h1 {
     padding: 0.2rem 0.62rem;
   }
 }
+
+body { background: #0a0a0a; color: #efeee9; }
+body::before, body::after, .show-card::before { display: none; }
+.topbar { justify-content: space-between; padding: 1rem 0 1.6rem; border-bottom: 1px solid var(--line); margin-bottom: 2rem; }
+.topbar .brand { cursor: pointer; }
+.all-dates { font: 400 .75rem var(--font-label); letter-spacing: .1em; text-transform: uppercase; color: var(--paper); }
+.artist-card, .show-card, .artist-image-wrap, .artist-image-wrap img, .cta-button, .price-chip, .state-chip { border-radius: 0; box-shadow: none; }
+.artist-card, .show-card { background: transparent; border: 0; padding: 0; }
+.show-card h1 { font: 400 clamp(2.65rem,6vw,5rem)/1.02 var(--font-display); text-transform: uppercase; letter-spacing: 0; overflow-wrap: anywhere; }
+.ticket-shell { gap: 2rem; align-items: center; }
+.show-card .eyebrow, .cta-button.primary { font: 500 .85rem var(--font-label); letter-spacing: .12em; text-transform: uppercase; }
+.cta-button.primary { border-radius: 0; background: var(--paper); color: var(--ink); min-height: 50px; }
+@media (min-width: 861px) { .page { width: min(1120px, 90vw); } .ticket-shell { grid-template-columns: minmax(0,1fr) minmax(0,1fr); gap: 5vw; } }
+@media (max-width: 460px) { .topbar .brand { font-size: 1.05rem; } }
+.artist-card, .show-card { animation: none; backdrop-filter: none; overflow: visible; }
+.artist-card { grid-template-columns: minmax(0,1fr); gap: 0; }
+.artist-copy, .artist-card::before { display: none; }
+.artist-image-wrap { width: 100%; aspect-ratio: 1; max-height: 60svh; min-height: 0; }
+.show-date-line, .show-location { overflow-wrap: anywhere; }
+.ticket-shell > .note, .ticket-shell > .footer-links { grid-column: 1 / -1; }
+@media (max-width: 860px) {
+  .page { width: min(calc(100% - 2.5rem), 540px); }
+  .artist-image-wrap { max-height: 44svh; }
+  .topbar { margin-bottom: 1.5rem; }
+  .ticket-shell { gap: 1.5rem; }
+}
+@media (max-width: 700px) {
+  .sticky-cta-shell { background: var(--ink); border-top: 1px solid var(--line); padding: 12px 20px calc(12px + env(safe-area-inset-bottom)); }
+  .sticky-cta-button { display: flex; align-items: center; justify-content: center; }
+}
+
+.cta-button.primary { display: flex; align-items: center; justify-content: center; }
+body:not(.ticket-action-offscreen) #sticky-cta-shell { display: none; }
+.show-card .show-date-line { font-size: 1.25rem; margin-top: .8rem; }
+.show-card .show-location { font-size: 1.1rem; }
