@@ -4,6 +4,21 @@ const fs = require('node:fs');
 const { chromium } = require(process.env.PLAYWRIGHT_MODULE_PATH || 'playwright');
 const root = path.resolve(__dirname, '..');
 const origin = 'https://hae-preview.test';
+const playback = 'https://us-central1-half-awake-eyes.cloudfunctions.net/vinylPlayback/';
+// A seekable, 30-second mono WAV keeps the browser tests independent of the private EP.
+const silentTrack = Buffer.alloc(44 + 8000 * 30, 128);
+silentTrack.write('RIFF', 0);
+silentTrack.writeUInt32LE(silentTrack.length - 8, 4);
+silentTrack.write('WAVEfmt ', 8);
+silentTrack.writeUInt32LE(16, 16);
+silentTrack.writeUInt16LE(1, 20);
+silentTrack.writeUInt16LE(1, 22);
+silentTrack.writeUInt32LE(8000, 24);
+silentTrack.writeUInt32LE(8000, 28);
+silentTrack.writeUInt16LE(1, 32);
+silentTrack.writeUInt16LE(8, 34);
+silentTrack.write('data', 36);
+silentTrack.writeUInt32LE(silentTrack.length - 44, 40);
 const tomorrow = new Intl.DateTimeFormat('sv-SE', { timeZone: 'Europe/London' }).format(Date.now()+86400000);
 const gig = { id:'slay', event:'Half Awake Eyes', venue:'Slay', city:'Glasgow', date:tomorrow,
   imageUrl:origin+'/assets/images/ep-cover-800.webp', doorsTime:'19:00', ageRestriction:'18+', ticketPrice:'12', ticketUrl:'https://tickets.example/show' };
@@ -41,6 +56,15 @@ const data = {
         if(url.hostname==='firestore.googleapis.com'){
           const fields=Object.fromEntries(Object.entries(gig).map(([key,value])=>[key,{stringValue:value}]));
           return route.fulfill({json:{fields}});
+        }
+        if (url.href === playback + '01') {
+          const range = /^bytes=(\d+)-(\d*)$/.exec(route.request().headers().range || '');
+          const start = Number(range?.[1] || 0);
+          const end = Math.min(Number(range?.[2] || silentTrack.length - 1), silentTrack.length - 1);
+          const headers = {'accept-ranges':'bytes'};
+          if (range) headers['content-range'] = 'bytes '+start+'-'+end+'/'+silentTrack.length;
+          return route.fulfill({status:range ? 206 : 200, contentType:'audio/wav', headers,
+            body:silentTrack.subarray(start, end + 1)});
         }
         if(url.origin!==origin){
           if(/fonts\.|spotify|amazonaws/.test(url.hostname))errors.push(url.hostname);
@@ -92,6 +116,50 @@ const data = {
       assert.equal(await page.locator('.show-countdown').innerText().then(s=>s.toLowerCase()),'tomorrow');
       await page.locator('#music').evaluate(section=>section.scrollIntoView());
       await page.waitForSelector('#site-nav a[href="#music"][aria-current="location"]',{state:'attached'});
+      const player = page.locator('#turntable');
+      const audio = player.locator('audio');
+      assert.equal(await player.isVisible(), false);
+      await page.getByRole('button', {name:'Open vinyl player'}).click();
+      await player.waitFor({state:'visible'});
+      const records = player.locator('.vinyl-choice');
+      assert.equal(await records.count(), 6);
+      assert.equal(await audio.evaluate(el => el.currentSrc), '', 'no audio preloaded');
+      await audio.evaluate(el => { el.muted = true; });
+      if (width === 1280) {
+        await records.first().locator('.vinyl-disc').dragTo(player.locator('.vinyl-mat'));
+      } else {
+        await records.first().click();
+      }
+      await page.waitForFunction(() => document.querySelector('#turntable audio').currentTime > 0, null, {timeout:12000});
+      assert.equal(await audio.evaluate(el => el.currentSrc), playback + '01');
+      assert.ok(await player.evaluate(el => el.scrollWidth <= el.clientWidth), 'turntable fits the dialog');
+      if (width === 1280 || width === 390) {
+        const mat = await player.locator('.vinyl-mat').boundingBox();
+        const moveNeedle = async (dx, dy) => {
+          const tip = await player.locator('.vinyl-needle').boundingBox();
+          const x = tip.x + tip.width / 2, y = tip.y + tip.height / 2;
+          await page.mouse.move(x, y);
+          await page.mouse.down();
+          await page.mouse.move(x + dx * mat.width, y + dy * mat.height, {steps: 6});
+          await page.mouse.up();
+        };
+        await moveNeedle(-.1, -.08);
+        await page.waitForFunction(() => {
+          const sound = document.querySelector('#turntable audio');
+          return !sound.paused && sound.currentTime > sound.duration * .2;
+        });
+        await page.waitForSelector('#turntable.is-playing.is-spinning');
+        await moveNeedle(.4, .12);
+        assert.equal(await audio.evaluate(el => el.paused), true, 'returning the needle pauses playback');
+        await player.getByRole('button', {name:'Play', exact:true}).click();
+      }
+      await player.getByRole('button', {name:'Pause'}).click();
+      assert.equal(await audio.evaluate(el => el.paused), true);
+      await player.getByRole('button', {name:'Eject record'}).click();
+      assert.equal(await audio.getAttribute('src'), null);
+      await page.keyboard.press('Escape');
+      await player.waitFor({state:'hidden'});
+
       assert.equal(await page.locator('#music-service').count(),0);
       assert.equal(await page.locator('.listen-now').getAttribute('href'),'#music');
       assert.deepEqual(await page.locator('.streaming-links a').evaluateAll(links=>links.map(a=>a.href)),

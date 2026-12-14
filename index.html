@@ -37,6 +37,7 @@
   }
   </script>
   <link rel="stylesheet" href="assets/css/home.css?v=20261214-timeline-rise">
+  <link rel="stylesheet" href="assets/css/turntable.css?v=20261214-crate">
     <link rel="stylesheet" data-hae-privacy-styles href="assets/css/privacy-controls.css?v=20261008-privacy-anchor">
     <script type="module" src="assets/js/privacy-controls.js?v=20261008-privacy-anchor"></script>
 </head>
@@ -98,22 +99,22 @@
             <div id="ep-tracks">
               <p class="track-label">Listen on Spotify <span>06 tracks</span></p>
               <ol class="track-list" aria-label="Open individual tracks on Spotify">
-                <li><a href="https://open.spotify.com/track/1A9gfXNBKJdms9CHhUyJQG" target="_blank" rel="noopener noreferrer">
+                <li data-record="01"><a href="https://open.spotify.com/track/1A9gfXNBKJdms9CHhUyJQG" target="_blank" rel="noopener noreferrer">
                   <span class="number">01</span><span>The Taste of Death</span><span class="duration">5:22</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
-                <li><a href="https://open.spotify.com/track/6zi1207ELwRp061dvAGTQC" target="_blank" rel="noopener noreferrer">
+                <li data-record="02"><a href="https://open.spotify.com/track/6zi1207ELwRp061dvAGTQC" target="_blank" rel="noopener noreferrer">
                   <span class="number">02</span><span>Dispossession</span><span class="duration">3:58</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
-                <li><a href="https://open.spotify.com/track/3N0AbC9A2r4O7ILGphvoiQ" target="_blank" rel="noopener noreferrer">
+                <li data-record="03"><a href="https://open.spotify.com/track/3N0AbC9A2r4O7ILGphvoiQ" target="_blank" rel="noopener noreferrer">
                   <span class="number">03</span><span>Machine</span><span class="duration">5:12</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
-                <li><a href="https://open.spotify.com/track/7689yNAd1hRF02CEtCtEZm" target="_blank" rel="noopener noreferrer">
+                <li data-record="04"><a href="https://open.spotify.com/track/7689yNAd1hRF02CEtCtEZm" target="_blank" rel="noopener noreferrer">
                   <span class="number">04</span><span>Atrophy</span><span class="duration">5:01</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
-                <li><a href="https://open.spotify.com/track/2bCL1ERleQgqfzDwp6i5dY" target="_blank" rel="noopener noreferrer">
+                <li data-record="05"><a href="https://open.spotify.com/track/2bCL1ERleQgqfzDwp6i5dY" target="_blank" rel="noopener noreferrer">
                   <span class="number">05</span><span>Malice</span><span class="duration">4:12</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
-                <li><a href="https://open.spotify.com/track/5i3FYS07Jd1PaIk7KcFnFf" target="_blank" rel="noopener noreferrer">
+                <li data-record="06"><a href="https://open.spotify.com/track/5i3FYS07Jd1PaIk7KcFnFf" target="_blank" rel="noopener noreferrer">
                   <span class="number">06</span><span>When the Silence Calls My Name</span><span class="duration">6:24</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
               </ol>
@@ -181,11 +182,121 @@
     </section>
   </main>
 
+  <dialog id="turntable" aria-labelledby="vinyl-heading" aria-describedby="vinyl-hint">
+    <header class="vinyl-head">
+      <img src="assets/images/hae-logo-white.png" width="21" height="30" alt="">
+      <h2 id="vinyl-heading"><span>Half Awake Eyes</span> Vinyl player</h2>
+      <button type="button" class="vinyl-close" aria-label="Close vinyl player" autofocus>
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m5 5 14 14M5 19 19 5"/></svg>
+      </button>
+    </header>
+    <div class="vinyl-layout">
+      <div class="vinyl-console">
+        <div class="vinyl-chassis">
+          <div class="vinyl-side" aria-hidden="true"></div>
+          <div class="vinyl-side vinyl-right" aria-hidden="true"></div>
+          <div class="vinyl-edge" aria-hidden="true"></div>
+          <div class="vinyl-deck" aria-hidden="true">
+            <div class="vinyl-badge">33⅓ RPM</div>
+            <div class="vinyl-rim"></div>
+            <div class="vinyl-mat"></div>
+            <svg class="vinyl-hardware" viewBox="0 0 520 370">
+              <defs>
+                <linearGradient id="arm-edge" x2=".8" y2="1">
+                  <stop stop-color="#faf9f6"/><stop offset=".22" stop-color="#797976"/><stop offset=".45" stop-color="#212120"/>
+                  <stop offset=".75" stop-color="#101010"/><stop offset=".93" stop-color="#787876"/><stop offset="1" stop-color="#30302f"/>
+                </linearGradient>
+                <linearGradient id="arm-graphite">
+                  <stop stop-color="#090909"/><stop offset=".18" stop-color="#4a4a49"/><stop offset=".35" stop-color="#313130"/>
+                  <stop offset=".78" stop-color="#101010"/><stop offset=".96" stop-color="#202020"/><stop offset="1" stop-color="#080808"/>
+                </linearGradient>
+                <g id="deck-screw">
+                  <circle r="3.9" fill="#070707" stroke="#484847" stroke-width=".6"/><circle r="3" fill="url(#arm-edge)"/>
+                  <path d="M-1.9 0l1-1.6H1L1.9 0 1 1.6H-.9Z" fill="#090909"/>
+                </g>
+              </defs>
+              <use href="#deck-screw" x="14" y="14"/><use href="#deck-screw" x="506" y="14"/>
+              <use href="#deck-screw" x="14" y="356"/><use href="#deck-screw" x="506" y="356"/>
+              <g transform="translate(439 76)">
+                <circle r="46" fill="#090909" stroke="url(#arm-edge)" stroke-width="2"/>
+                <circle r="42" fill="#1a1a19" stroke="#383837"/>
+                <circle r="38" stroke="#83837f" stroke-width="3" stroke-dasharray=".65 3.33" fill="none"/>
+                <circle r="38" stroke="#dfded9" stroke-width="6" stroke-dasharray=".95 18.94" fill="none"/>
+                <circle r="33" fill="url(#arm-graphite)" stroke="#090909" stroke-width="3"/>
+                <circle r="30" fill="#0c0c0c" stroke="url(#arm-edge)"/>
+              </g>
+              <rect x="418" y="185" width="42" height="15" rx="6" fill="#0a0a0a" stroke="url(#arm-edge)"/>
+              <use href="#deck-screw" x="425" y="192"/><use href="#deck-screw" x="453" y="192"/>
+            </svg>
+            <div class="vinyl-pivot">
+              <div class="arm-cylinder arm-base"></div>
+              <div class="arm-rest"></div>
+              <div class="arm-swing">
+                <div class="arm-lift">
+                  <div class="arm-cylinder arm-shaft"></div>
+                  <div class="arm-cylinder arm-weight"></div>
+                  <div class="arm-cylinder arm-collar"></div>
+                  <div class="arm-elbow">
+                    <div class="arm-cylinder arm-socket"></div>
+                    <div class="arm-pickup">
+                      <span class="pickup-face"></span>
+                      <span class="pickup-side"></span>
+                      <span class="pickup-side pickup-right"></span>
+                      <span class="pickup-stylus"></span>
+                    </div>
+                  </div>
+                </div>
+                <div class="arm-cylinder arm-cap"></div>
+              </div>
+            </div>
+            <svg class="vinyl-hardware vinyl-shadow" viewBox="0 0 520 370">
+              <g class="vinyl-arm">
+                <path d="M439 30V227L415 277" fill="none" stroke="black" stroke-width="15"/>
+                <path d="M432 246L415 279" stroke="black" stroke-width="28"/>
+              </g>
+            </svg>
+            <svg class="vinyl-hardware vinyl-bridge" viewBox="0 0 520 370">
+              <g class="vinyl-arm">
+                <path class="vinyl-grip" d="M439 108V227L415 277" fill="none" stroke="transparent" stroke-width="42" stroke-linecap="round"/>
+                <circle class="vinyl-needle" cx="415" cy="277" r="36" fill="transparent"/>
+              </g>
+            </svg>
+          </div>
+          <div class="vinyl-controls">
+            <button type="button" class="vinyl-play" aria-label="Play" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="play-icon" d="M6 3v18l15-9Z"/><path class="pause-icon" d="M5 4h5v16H5zm9 0h5v16h-5z"/></svg>
+            </button>
+            <div class="vinyl-readout">
+              <p class="vinyl-status" role="status">Choose a record</p>
+              <div class="vinyl-progress">
+                <span class="vinyl-time">0:00</span>
+                <input class="vinyl-seek" type="range" min="0" max="1" value="0" step="0.1" aria-label="Song position" disabled>
+                <span class="vinyl-total">0:00</span>
+              </div>
+            </div>
+            <button type="button" class="vinyl-eject" aria-label="Eject record" title="Eject record" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 15 12 4l10 11zm1 2h18v3H3z"/></svg>
+            </button>
+          </div>
+        </div>
+      </div>
+      <div class="vinyl-collection">
+        <p id="vinyl-hint">Pull a record onto the deck or tap to play. <span>Move the needle to seek.</span></p>
+        <div class="vinyl-crate">
+          <div class="vinyl-shelf" role="group" aria-label="Record box"></div>
+          <div class="vinyl-box-front" aria-hidden="true"><span></span></div>
+        </div>
+      </div>
+    </div>
+    <audio preload="none"></audio>
+  </dialog>
+
   <footer>
     <a class="wordmark" href="#top">Half Awake Eyes</a>
     <p>Glasgow, Scotland</p>
     <div><a href="epk.html">Press &amp; bookings</a><a href="privacy.html">Privacy</a><span>© <span data-current-year></span></span></div>
   </footer>
+  <script type="module" src="assets/js/turntable.js?v=20261214-private"></script>
   <script src="assets/js/current-year.js"></script>
   <script src="assets/js/site.js"></script>
   <script type="module" src="assets/js/home-interactions.js?v=20261214-timeline"></script>

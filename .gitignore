@@ -16,3 +16,9 @@ graphify-out/
 !.tests/store-preview.html
 !.tests/payments-features-preview.html
 !.tests/ticket-tracker-preview.html
+
+# Masters, listening copies and signing credentials must stay out of the site.
+/assets/audio/
+*.[mM][pP]3
+*.[wW][aA][vV]
+**/*-firebase-adminsdk-*.json

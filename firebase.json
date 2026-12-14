@@ -9,6 +9,11 @@
         "firebase-debug.log",
         "firebase-debug.*.log"
       ]
+    },
+    {
+      "source": "vinyl-functions",
+      "codebase": "vinyl",
+      "ignore": ["node_modules", ".git", "*.log", "*.local", "*.mp3", "*.wav"]
     }
   ],
   "firestore": {
