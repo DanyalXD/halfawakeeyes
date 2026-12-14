@@ -44,7 +44,7 @@ const samples = {
     await page.evaluate(()=>document.fonts.ready);
     await page.waitForTimeout(170);
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1),name+' overflow at '+width);
-    if(process.env.HAE_CAPTURES && [1440,390].includes(width))await page.screenshot({fullPage:name==='overview',path:path.join(process.env.HAE_CAPTURES,name+width+'.png')});
+    if(process.env.HAE_CAPTURES && [1440,390,320].includes(width))await page.screenshot({fullPage:name==='overview',path:path.join(process.env.HAE_CAPTURES,name+width+'.png')});
    }
    await page.goto(origin+'/admin.html');
    await page.waitForSelector('#login-form:visible');
@@ -80,7 +80,44 @@ const samples = {
    }
    await menu();
    await page.click('[data-page="gigs"]');
+   await page.waitForSelector('#gig-list .gig-admin-item');
    await capture('gigs');
+   const gig = page.locator('#gig-list .gig-admin-item').filter({hasText:'King Tut'});
+   const more = gig.locator('.gig-more');
+   const copyLink = gig.getByRole('button',{name:'Copy page link'});
+   assert.equal(await more.isVisible(),width<=900);
+   assert.equal(await copyLink.isVisible(),width>900);
+   if (width<=900) {
+    assert.equal(await gig.getByRole('button',{name:'Ticket tracker'}).isVisible(),true);
+    await more.click();
+    assert.equal(await more.getAttribute('aria-expanded'),'true');
+    assert.ok(await copyLink.isVisible());
+    assert.ok(await gig.locator('.gig-visibility').isVisible());
+    await capture('gig-more');
+    assert.ok(await gig.locator('.gig-admin-actions').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    assert.ok(await gig.locator('.gig-admin-actions :is(a,button)').evaluateAll(nodes=>nodes.every(el=>el.getBoundingClientRect().height>=44)));
+    await more.click();
+    assert.equal(await copyLink.isVisible(),false);
+    await gig.getByRole('button',{name:'Edit',exact:true}).click();
+    await page.waitForSelector('#gig-edit-dialog[open]');
+    await capture('gig-edit');
+    await page.click('#gig-edit-form .workflow-advanced summary');
+    await page.locator('#save-gig-edit').scrollIntoViewIfNeeded();
+    await capture('gig-edit-bottom');
+    assert.ok(await page.locator('#gig-edit-dialog').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.click('#close-gig-edit');
+    await page.click('#open-gig-settings');
+    await page.waitForSelector('#gig-settings-card.is-mobile-open');
+    await capture('gig-add');
+    await page.click('#gig-form .workflow-advanced summary');
+    await page.locator('#save-gig').scrollIntoViewIfNeeded();
+    await capture('gig-add-bottom');
+    assert.ok(await page.locator('#gig-settings-card').evaluate(el=>el.scrollWidth<=el.clientWidth+1));
+    await page.click('#close-gig-settings');
+    assert.equal(await page.evaluate(()=>document.activeElement.id),'open-gig-settings');
+    await page.selectOption('#gig-sort-mode','newest-first');
+    await page.waitForSelector('.gig-admin-group-title:has-text("Newest to oldest")');
+   }
    for (const destination of ['ticket-tracker','links','campaigns','homepage','store','sumup','settings','analytics','email','overview']) {
     await menu();
     await page.click('.nav-link[data-page="'+destination+'"]');

@@ -8,7 +8,7 @@ import { setupAdminLayout, setAdminPagePresentation } from './admin-layout.js?v=
 import { mountGigTools, readGigTools, fillGigTools, setupAdminTools } from './admin-tools.js?v=20260916-poster-palette';
 import { normalizeGigDetails } from './gig-tools.js';
 import { normalizePosterTheme } from './poster-theme.js?v=20260916-palette';
-import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20261214-workspace';
+import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20261214-gigs';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, limit, onSnapshot, query, runTransaction, writeBatch, setDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
@@ -2352,6 +2352,8 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
       }
 
       elements.gigSettingsCard.classList.add("is-mobile-open");
+      elements.gigSettingsCard.scrollTop = 0;
+      elements.closeGigSettings?.focus({ preventScroll: true });
       if (elements.gigSettingsScrim) {
         elements.gigSettingsScrim.hidden = false;
       }
@@ -2364,7 +2366,9 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
         return;
       }
 
+      const returnFocus = elements.gigSettingsCard.contains(document.activeElement);
       elements.gigSettingsCard.classList.remove("is-mobile-open");
+      if (returnFocus) elements.openGigSettings?.focus({ preventScroll: true });
       if (elements.gigSettingsScrim) {
         elements.gigSettingsScrim.hidden = true;
       }
@@ -2624,21 +2628,21 @@ import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/fireba
 
         if (hasGigTicketLink(gig) && gig.autoRedirect === true) {
           const badge = document.createElement("span");
-          badge.className = "gig-admin-badge";
+          badge.className = "gig-admin-badge gig-extra";
           badge.textContent = "Auto";
           badges.appendChild(badge);
         }
 
         if (gig.imageUrl) {
           const badge = document.createElement("span");
-          badge.className = "gig-admin-badge";
+          badge.className = "gig-admin-badge gig-extra";
           badge.textContent = "Image";
           badges.appendChild(badge);
         }
 
         if (normalizeMetaPixelId(gig.metaPixelId)) {
           const badge = document.createElement("span");
-          badge.className = "gig-admin-badge";
+          badge.className = "gig-admin-badge gig-extra";
           badge.textContent = "Pixel";
           badges.appendChild(badge);
         }

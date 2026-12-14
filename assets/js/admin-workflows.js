@@ -130,7 +130,11 @@ export function setupWorkflows(api) {
     grid.insertBefore(advanced, save ? save.closest('.full-span') : null);
     form.querySelectorAll('input:not([type="checkbox"])').forEach(input => {
       if (input.labels.length) return;
-      const label = document.createElement('label'); label.htmlFor = input.id; label.textContent = (input.placeholder || input.getAttribute('aria-label') || '').replace(/^Edit /, ''); input.before(label);
+      const label = document.createElement('label');
+      label.htmlFor = input.id;
+      label.textContent = input.type === 'date' ? 'Gig date' :
+        (input.placeholder || input.getAttribute('aria-label') || '').replace(/^Edit /, '');
+      input.before(label);
     });
   }
   ['gig-edit-dialog', 'link-edit-dialog'].forEach(id => $(id).addEventListener('cancel', event => { if (!allowClose(id.replace('-dialog', '-form'))) event.preventDefault(); }));
@@ -172,10 +176,45 @@ export function setupWorkflows(api) {
     const future = new Date(`${gig.date}T00:00:00`) >= today;
     const publicShow = future && !gig.hideFromLinks;
     const next = state.gigs.filter(g => !g.hideFromLinks && new Date(`${g.date}T00:00:00`) >= today).sort((a,b) => a.date.localeCompare(b.date))[0];
-    const visibility = document.createElement('p'); visibility.className = 'workflow-visibility';
-    visibility.textContent = `Homepage: ${publicShow && gig.id === next?.id ? 'next show' : 'not featured'} · Tickets: ${publicShow ? 'visible' : 'hidden'} · Links: ${publicShow && gig.ticketUrl && canBuyTickets(gig) ? 'visible' : 'hidden'} · EPK: ${gig.hideFromEpk ? 'hidden' : 'visible'}`;
+    item.setAttribute('role', 'group');
+    item.setAttribute('aria-label', [gig.event || 'Live show', gig.venue, gig.date].filter(Boolean).join(', '));
+    const details = gigDetailLabel(gig);
+    if (details) {
+      const detail = document.createElement('p');
+      detail.className = 'gig-show-info';
+      detail.textContent = details;
+      item.append(detail);
+    }
+    // CSS keeps the secondary actions visible on desktop, even after a resize.
+    const more = document.createElement('button');
+    more.type = 'button';
+    more.className = 'gig-more';
+    more.textContent = 'More';
+    more.setAttribute('aria-expanded', 'false');
+    more.addEventListener('click', () => {
+      const expanded = more.getAttribute('aria-expanded') === 'true';
+      more.setAttribute('aria-expanded', String(!expanded));
+      more.textContent = expanded ? 'More' : 'Less';
+    });
+    actions.append(more);
+    const secondary = document.createElement('div');
+    secondary.className = 'gig-extra gig-secondary';
+    actions.append(secondary);
+
+    const visibility = document.createElement('div');
+    visibility.className = 'workflow-visibility gig-extra gig-visibility';
+    const locations = [
+      ['Homepage', publicShow && gig.id === next?.id ? 'next show' : 'not featured'],
+      ['Tickets', publicShow ? 'visible' : 'hidden'],
+      ['Links', publicShow && gig.ticketUrl && canBuyTickets(gig) ? 'visible' : 'hidden'],
+      ['EPK', gig.hideFromEpk ? 'hidden' : 'visible']
+    ];
+    for (const [name, value] of locations) {
+      const entry = document.createElement('span');
+      entry.textContent = name + ': ' + value;
+      visibility.append(entry);
+    }
     item.append(visibility);
-    if (gigDetailLabel(gig)) { const detail = document.createElement('p'); detail.textContent = gigDetailLabel(gig); item.append(detail); }
     const duplicate = document.createElement('button'); duplicate.type = 'button'; duplicate.className = 'btn ghost-button'; duplicate.textContent = 'Duplicate';
     duplicate.addEventListener('click', () => {
       if (!allowClose('gig-form')) return;
@@ -183,7 +222,7 @@ export function setupWorkflows(api) {
       for (const key of ['event','venue','city','imageUrl']) { const id = key === 'imageUrl' ? 'image-url' : key; $(`gig-${id}`).value = gig[key] || ''; }
       dirty.add('gig-form'); api.openGigSettingsPanel(); $('gig-date').focus();
       $('gig-status').textContent = 'Copied event and venue. Choose a new date and ticket link, then save.';
-    }); actions.append(duplicate);
+    }); secondary.append(duplicate);
     if (gig.id && String(gig.hideFromLinks).toLowerCase() !== 'true') {
       const pageUrl = `https://halfawakeeyes.co.uk/shows/?gig=${encodeURIComponent(gig.id)}`;
       const view = document.createElement('a');
@@ -200,7 +239,7 @@ export function setupWorkflows(api) {
           feedback.textContent = `Copy this link: ${pageUrl}`;
         }
       });
-      actions.append(view, copy); item.append(feedback);
+      secondary.append(view, copy); item.append(feedback);
     }
   }
 
