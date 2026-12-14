@@ -62,6 +62,33 @@ const data = {
         console.log(name,width);
       }
       await visit('home','/','#next-show-details .share-action');
+      const layers = () => page.evaluate(() => {
+        const style = (query,pseudo) => getComputedStyle(document.querySelector(query),pseudo);
+        return [
+          style('.hero-image img').translate, style('.sleeve','::before').rotate,
+          style('.merch-item img').translate, style('.connect-image').translate
+        ];
+      });
+      const still = await layers();
+      assert.deepEqual(still, ['none','none','none','none']);
+      await page.emulateMedia({reducedMotion:'no-preference'});
+      const scrollToLayer = selector => page.locator(selector).evaluate(async element => {
+        element.scrollIntoView({block:'center',behavior:'instant'});
+        await new Promise(done => requestAnimationFrame(() => requestAnimationFrame(done)));
+      });
+      await scrollToLayer('.hero-image');
+      const start = await layers();
+      await scrollToLayer('.sleeve');
+      const middle = await layers();
+      assert.notEqual(middle[0],start[0], 'hero photo moves');
+      assert.notEqual(middle[1],start[1], 'vinyl turns');
+      await scrollToLayer('#contact');
+      const end = await layers();
+      assert.notEqual(end[2],start[2], 'shirts fan out');
+      assert.notEqual(end[3],start[3], 'contact photo moves');
+      await page.emulateMedia({reducedMotion:'reduce'});
+      assert.deepEqual(await layers(),still);
+      await scrollToLayer('.hero-image');
       assert.equal(await page.locator('.show-countdown').innerText().then(s=>s.toLowerCase()),'tomorrow');
       await page.locator('#music').evaluate(section=>section.scrollIntoView());
       await page.waitForSelector('#site-nav a[href="#music"][aria-current="location"]',{state:'attached'});
