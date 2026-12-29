@@ -123,7 +123,7 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="assets/css/home.css?v=20261229-public">
+  <link rel="stylesheet" href="assets/css/home.css?v=20261229-home">
   <link rel="stylesheet" href="assets/css/turntable.css?v=20261214-crate">
     <link rel="stylesheet" data-hae-privacy-styles href="assets/css/privacy-controls.css?v=20261008-privacy-anchor">
     <script type="module" src="assets/js/privacy-controls.js?v=20261008-privacy-anchor"></script>
@@ -152,24 +152,17 @@
       <div class="hero-copy">
         <p class="eyebrow">Alternative metal <span aria-hidden="true"></span> Glasgow, Scotland</p>
         <h1 id="hero-title" aria-label="Half Awake Eyes"><span>Half</span><span>Awake</span><span>Eyes</span></h1>
-        <div class="song-timeline" role="group" aria-label="EP track timeline" hidden>
-          <span>00:00</span>
-          <div class="timeline-tracks"></div>
-          <span class="timeline-end"></span>
-          <span class="timeline-caption" aria-hidden="true"></span>
-        </div>
         <div class="hero-actions">
           <a class="button button-solid listen-now" href="#music">Listen now</a>
           <a class="button" href="live-dates/">Live dates</a>
         </div>
       </div>
-
     </section>
 
-    <section class="next-show" aria-labelledby="next-show-title">
+    <section class="next-show" aria-labelledby="next-show-title" hidden>
       <p class="eyebrow" id="next-show-title">Next show</p>
-      <div id="next-show-details" aria-live="polite"><p>Find your next night with Half Awake Eyes.</p></div>
-      <a class="button button-solid" id="next-show-link" href="live-dates/">View live dates</a>
+      <div id="next-show-details" aria-live="polite"></div>
+      <a class="button button-solid" id="next-show-link" href="live-dates/">Get tickets <span aria-hidden="true">↗</span></a>
     </section>
 
     <section class="music-section" id="music" tabindex="-1" aria-labelledby="music-title">
@@ -181,6 +174,12 @@
           <div class="release-copy">
             <p class="eyebrow">The debut EP · Out now</p>
             <h2 id="music-title">Half Awake Eyes</h2>
+            <div class="streaming-links" role="group" aria-label="Listen to Half Awake Eyes">
+              <a href="https://open.spotify.com/album/1McajSMOYTvWAYRFi19CG2" target="_blank" rel="noopener noreferrer">Spotify <span aria-hidden="true">↗</span></a>
+              <a href="https://halfawakeeyes.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp <span aria-hidden="true">↗</span></a>
+              <a href="https://www.youtube.com/@halfawakeeyes" target="_blank" rel="noopener noreferrer">YouTube <span aria-hidden="true">↗</span></a>
+              <a href="https://music.apple.com/gb/album/half-awake-eyes/1876301620" target="_blank" rel="noopener noreferrer">Apple Music <span aria-hidden="true">↗</span></a>
+            </div>
             <p>Our first six tracks, all in one place. Listen on your favourite music platform.</p>
             <p class="first-listen">First listen? Try <strong>The Taste of Death</strong>.</p>
             <div id="ep-tracks">
@@ -205,12 +204,6 @@
                   <span class="number">06</span><span>When the Silence Calls My Name</span><span class="duration">6:24</span><span class="out" aria-hidden="true">↗</span>
                 </a></li>
               </ol>
-            </div>
-            <div class="streaming-links" role="group" aria-label="Listen to Half Awake Eyes">
-              <a href="https://open.spotify.com/album/1McajSMOYTvWAYRFi19CG2" target="_blank" rel="noopener noreferrer">Spotify <span aria-hidden="true">↗</span></a>
-              <a href="https://halfawakeeyes.bandcamp.com/" target="_blank" rel="noopener noreferrer">Bandcamp <span aria-hidden="true">↗</span></a>
-              <a href="https://www.youtube.com/@halfawakeeyes" target="_blank" rel="noopener noreferrer">YouTube <span aria-hidden="true">↗</span></a>
-              <a href="https://music.apple.com/gb/album/half-awake-eyes/1876301620" target="_blank" rel="noopener noreferrer">Apple Music <span aria-hidden="true">↗</span></a>
             </div>
           </div>
         </div>
@@ -264,7 +257,7 @@
         <a href="https://instagram.com/halfawakeeyes" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r=".65"/></svg>Instagram</a>
         <a href="https://www.facebook.com/halfawakeeyes" target="_blank" rel="noopener noreferrer"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M14 22v-9h3l.5-3H14V8c0-1.3.5-2 2-2h2V3h-3c-3 0-5 1.7-5 5v2H7v3h3v9Z"/></svg>Facebook</a>
         <a href="mailto:halfawakeeyes@gmail.com"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="2" y="5" width="20" height="14" rx="1"/><path d="m3 6 9 7 9-7"/></svg>Email for bookings</a>
-        <a href="epk.html">Press kit ↗</a>
+        <a href="epk.html">Press kit <span aria-hidden="true">↗</span></a>
       </div>
     </section>
   </main>
@@ -386,8 +379,8 @@
   <script type="module" src="assets/js/turntable.js?v=20261214-private"></script>
   <script src="assets/js/current-year.js" defer></script>
   <script src="assets/js/site.js?v=20261229-public" defer></script>
-  <script type="module" src="assets/js/home-interactions.js?v=20261214-timeline"></script>
-  <script type="module" src="assets/js/home.js?v=20261229-public"></script>
+  <script type="module" src="assets/js/home-interactions.js?v=20261229-home"></script>
+  <script type="module" src="assets/js/home.js?v=20261229-home"></script>
   <script type="module" src="assets/js/public-analytics.js?v=20261008-privacy-anchor"></script>
 </body>
 </html>

@@ -8,22 +8,15 @@ import { renderStore } from './store-content.js?v=20261229-public';
 const form = document.getElementById('home-signup');
 const status = document.getElementById('signup-status');
 const button = form.querySelector('button');
+const nextShow = document.querySelector('.next-show');
 const details = document.getElementById('next-show-details');
 const showLink = document.getElementById('next-show-link');
 
 async function loadNextShow(db, doc, getDoc) {
-  details.setAttribute('aria-busy', 'true');
   try {
     const snapshot = await getDoc(doc(db, 'gigs', PUBLIC_MIRROR_DOC_ID));
-    const shows = upcomingShows(snapshot.data()?.items);
-    if (!shows.length) {
-      document.getElementById('next-show-title').textContent = 'Live dates';
-      details.textContent = 'Be the first to hear about new shows.';
-      showLink.href = '#contact';
-      showLink.textContent = 'Get show updates';
-      return;
-    }
-    const show = shows[0];
+    const [show] = upcomingShows(snapshot.data()?.items);
+    if (!show) return;
     const title = document.createElement('h2');
     const eventLink = document.createElement('a');
     eventLink.href = showPath(show);
@@ -52,15 +45,13 @@ async function loadNextShow(db, doc, getDoc) {
       showLink.href = ticketUrl;
       showLink.target = '_blank';
       showLink.rel = 'noopener noreferrer';
-      showLink.textContent = 'Get tickets ↗';
     } else {
       showLink.href = eventLink.href;
       showLink.textContent = 'Show details';
     }
+    nextShow.hidden = false;
   } catch {
-    details.textContent = 'Find upcoming shows and ticket information.';
-  } finally {
-    details.removeAttribute('aria-busy');
+    // Leave the strip hidden. Live dates is still available in the header and hero.
   }
 }
 

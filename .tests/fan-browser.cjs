@@ -86,6 +86,8 @@ const data = {
         console.log(name,width);
       }
       await visit('home','/','#next-show-details .share-action');
+      assert.equal(await page.locator('.song-timeline').count(),0);
+      assert.equal(await page.locator('#next-show-link').getAttribute('href'),gig.ticketUrl);
       const layers = () => page.evaluate(() => {
         const style = (query,pseudo) => getComputedStyle(document.querySelector(query),pseudo);
         return [
@@ -104,12 +106,12 @@ const data = {
       const start = await layers();
       await scrollToLayer('.sleeve');
       const middle = await layers();
-      assert.notEqual(middle[0],start[0], 'hero photo moves');
+      assert.equal(middle[0], 'none', 'hero photo stays still');
       assert.notEqual(middle[1],start[1], 'vinyl turns');
       await scrollToLayer('#contact');
       const end = await layers();
-      assert.notEqual(end[2],start[2], 'shirts fan out');
-      assert.notEqual(end[3],start[3], 'contact photo moves');
+      assert.equal(end[2], 'none', 'shirts stay in place');
+      assert.equal(end[3], 'none', 'contact photo stays still');
       await page.emulateMedia({reducedMotion:'reduce'});
       assert.deepEqual(await layers(),still);
       await scrollToLayer('.hero-image');
@@ -207,7 +209,18 @@ const data = {
       await page.getByText('No show selected',{exact:true}).waitFor();
       assert.equal(await page.locator('.cta-button:visible').count(),0);
       data.gigs.items=[];
-      await visit('noDates','/','#next-show-link[href="#contact"]');
+      await visit('noDates','/','#home-signup button:enabled');
+      assert.equal(await page.locator('.next-show').isVisible(),false);
+      assert.equal(await page.locator('.hero-actions a[href="live-dates/"]').isVisible(),true);
+      if (width === 320) await page.setViewportSize({width,height:568});
+      await page.locator('.listen-now').click();
+      const platforms = await page.locator('.streaming-links').boundingBox();
+      const tracks = await page.locator('#ep-tracks').boundingBox();
+      const header = await page.locator('.site-header').boundingBox();
+      assert.ok(platforms.y >= header.height && platforms.y + platforms.height <= page.viewportSize().height,
+        'Listen now brings all four platforms into view');
+      assert.ok(platforms.y + platforms.height <= tracks.y, 'streaming services precede the track list');
+      if (width === 320) await page.setViewportSize({width,height:830});
       await visit('linksOnly','/links.html','.link-card');
       data.gigs.items=[gig];
       assert.deepEqual(errors,[]);
