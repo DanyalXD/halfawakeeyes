@@ -13,9 +13,7 @@ toggle.addEventListener('click', () => {
   toggle.setAttribute('aria-label', open ? 'Close menu' : 'Open menu');
 });
 
-document.querySelectorAll('#site-nav a').forEach(link => link.addEventListener('click', () => {
-  closeMenu();
-}));
+document.querySelectorAll('.site-header a').forEach(link => link.addEventListener('click', closeMenu));
 
 document.addEventListener('keydown', event => {
   if (event.key === 'Escape' && header.classList.contains('menu-open')) {
@@ -28,8 +26,8 @@ function closeOutsideMenu(event) {
 }
 document.addEventListener('focusin', closeOutsideMenu);
 document.addEventListener('click', closeOutsideMenu);
-window.matchMedia('(min-width: 801px)').addEventListener('change', event => {
-  if (event.matches) closeMenu();
+window.matchMedia('(max-width: 50em)').addEventListener('change', event => {
+  if (!event.matches) closeMenu();
 });
 
 window.addEventListener('scroll', () => header.classList.toggle('scrolled', scrollY > 40), { passive: true });

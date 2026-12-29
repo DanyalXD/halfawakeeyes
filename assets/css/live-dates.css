@@ -1,7 +1,5 @@
 .live-dates-page { min-height: 100vh; display: flex; flex-direction: column; background: var(--ink); }
-.live-dates-page .site-header { background: rgba(8,8,8,.96); }
-.live-dates-page .site-header nav a[aria-current="page"] { border-color: currentColor; }
-.live-dates-main { flex: 1; padding-top: 64px; }
+.live-dates-main { flex: 1; padding-top: var(--bar); }
 .shows { width: min(88%, 1120px); margin-inline: auto; }
 .shows-heading { position: relative; isolation: isolate; padding: clamp(4rem, 8vw, 8rem) 0 3rem; }
 .shows-heading::before, .shows-heading::after {
@@ -51,7 +49,6 @@
 #retry-shows[hidden] { display: none; }
 #retry-shows:disabled { opacity: .6; cursor: wait; }
 @media (max-width: 800px) {
-  .live-dates-main { padding-top: 60px; }
   .shows { width: calc(100% - 2.5rem); }
   .shows-heading { padding: 6rem 0 2rem; }
   .shows-heading::after { background: linear-gradient(0deg, var(--ink), rgba(8,8,8,.65) 50%, rgba(8,8,8,.15)); }
@@ -66,9 +63,6 @@
 }
 
 .live-dates-page { --paper: #efeee9; }
-.live-dates-page .site-header .wordmark { display: flex; gap: .85rem; align-items: center; }
-.live-dates-page .wordmark img { object-fit: contain; }
-.live-dates-page .site-header nav { gap: clamp(1rem,2vw,2.25rem); }
 .shows-heading .eyebrow { display: flex; gap: 1rem; align-items: center; }
 .shows-heading .eyebrow::before { content: ""; width: 2.5rem; height: 1px; background: currentColor; }
 .show-row { gap: 1.75rem; }
@@ -82,7 +76,6 @@
   .show-row .button, .show-status { order: -1; width: 100%; text-align: center; }
 }
 @media (max-width: 800px) {
-  .live-dates-page .site-header nav { gap: 0; }
   .show-row { gap: 1rem; }
   .show-actions { max-width: none; }
 }

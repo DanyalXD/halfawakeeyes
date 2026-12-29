@@ -116,7 +116,36 @@ const data = {
       assert.deepEqual(await layers(),still);
       await scrollToLayer('.hero-image');
       assert.equal(await page.locator('.show-countdown').innerText().then(s=>s.toLowerCase()),'tomorrow');
-      await page.locator('#music').evaluate(section=>section.scrollIntoView());
+      const toggle = page.locator('.nav-toggle');
+      const nav = page.locator('#site-nav');
+      const mobile = width <= 800;
+      assert.equal(await toggle.isVisible(), mobile);
+      assert.equal(await nav.isVisible(), !mobile);
+      if (mobile) {
+        await toggle.press('Enter');
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator('#site-nav a:focus').getAttribute('href'), '#music');
+        assert.equal(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
+        await page.keyboard.press('Escape');
+        assert.ok(await toggle.evaluate(button => button === document.activeElement));
+        assert.equal(await nav.isVisible(), false);
+        await toggle.click();
+        const menu = await nav.boundingBox();
+        const listen = await page.locator('.listen-now').boundingBox();
+        assert.ok(menu.y + menu.height < page.viewportSize().height / 2, 'menu leaves the page in view');
+        await page.mouse.click(listen.x + listen.width / 2, listen.y + listen.height / 2);
+        assert.equal(await nav.isVisible(), false, 'tapping outside dismisses the menu');
+        assert.equal(page.url(), origin + '/', 'the tap does not activate Listen now beneath the menu');
+        await toggle.click();
+      }
+      assert.ok(await nav.locator('a').evaluateAll(links => links.every(link => {
+        const { x, y, width, height } = link.getBoundingClientRect();
+        return height >= 44 && link.contains(document.elementFromPoint(x + width / 2, y + height / 2));
+      })), 'all navigation links have a clear tap target');
+      await nav.locator('a[href="#music"]').click();
+      assert.equal(await toggle.getAttribute('aria-expanded'), 'false');
+      assert.equal(await nav.isVisible(), !mobile);
+      assert.notEqual(await page.evaluate(() => getComputedStyle(document.documentElement).overflowY), 'hidden');
       await page.waitForSelector('#site-nav a[href="#music"][aria-current="location"]',{state:'attached'});
       const player = page.locator('#turntable');
       const audio = player.locator('audio');
