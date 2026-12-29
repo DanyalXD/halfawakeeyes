@@ -2,8 +2,8 @@ import { showShare, addCountdown } from './fan-actions.js';
 import { upcomingShows, ticketDestination, showPath } from './show-listings.js';
 import { gigDetailLabel } from './gig-tools.js';
 import { createEmailSignupService, firebaseConfig, getTrackingParams, PUBLIC_MIRROR_DOC_ID } from './public-site-utils.js?v=20261008-privacy-anchor';
-import { applyHomeContent } from './home-content.js?v=20261214-store';
-import { renderStore } from './store-content.js?v=20261214-feature';
+import { applyHomeContent } from './home-content.js';
+import { renderStore } from './store-content.js?v=20261229-public';
 
 const form = document.getElementById('home-signup');
 const status = document.getElementById('signup-status');

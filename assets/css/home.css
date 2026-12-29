@@ -146,8 +146,8 @@ main[id], section[id] { scroll-margin-top: 4.5rem; }
   }
   .hero h1 { animation: title-rise 1.45s cubic-bezier(.2,.65,.24,1); }
   @keyframes title-rise {
-    from { transform: translateY(.12em) scale(1.045); filter: blur(6px); opacity: 0; }
-    65% { filter: blur(0); opacity: 1; }
+    from { transform: translateY(.12em) scale(1.045); opacity: .75; }
+    65% { opacity: 1; }
   }
   .hero .eyebrow { animation: reveal .9s ease-out backwards; }
   .song-timeline, .hero-actions { animation: reveal .7s ease-out .25s backwards; }
@@ -278,7 +278,7 @@ main[id], section[id] { scroll-margin-top: 4.5rem; }
 .connect::before { content: ""; z-index: -1; background: linear-gradient(180deg,#000b,#0009 44%,#080808f5); }
 .connect h2 { font-size: clamp(4.2rem, 12vw, 13rem); }
 .connect .eyebrow, #signup-note { color: #ddd; }
-.signup-fields input { background: #0a0a0ae6; }
+.signup-fields input { border-color: #888; background: #0a0a0ae6; }
 .connect-links { gap: 1rem 2.5rem; margin-top: 2.5rem; }
 .connect-links svg { width: 19px; height: 19px; fill: none; stroke: currentColor; stroke-width: 1.6; }
 

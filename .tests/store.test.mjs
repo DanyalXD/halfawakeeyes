@@ -38,7 +38,7 @@ test('hidden products and sold-out buy buttons are excluded; content stays text'
   assert.equal(cards[1].children.find(n => n.tag === 'a').href,'https://example.com/product');
   renderStore({products:[product]}, root, {standalone:true});
   assert.equal(root.children[0].children[1].tag, 'h1');
-  assert.equal(root.children[1].children[0].children[0].src, '../assets/images/merch-taste-of-death.png');
+  assert.equal(root.children[1].children[0].children[0].src, '../assets/images/merch-taste-of-death.webp');
   renderStore({products:[{...product,image:'https://example.com/shirt.png'}]}, root, {standalone:true});
   assert.equal(root.children[1].children[0].children[0].src, 'https://example.com/shirt.png');
   renderStore({products:[product,{...product,soldOut:true},{...product,visible:false}]}, root, {featured:true});

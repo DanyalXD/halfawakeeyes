@@ -11,7 +11,7 @@ h1 { margin:0 0 16px; font-size:clamp(44px,12vw,64px); line-height:.98; letter-s
 form { display:grid; gap:10px; }
 label { font-size:13px; color:#ddd; }
 input,button { width:100%; min-height:52px; border-radius:8px; font:inherit; padding:14px 16px; }
-input { min-width:0; border:1px solid #444; background:#171717; color:#fff; font-size:16px; }
+input { min-width:0; border:1px solid #777; background:#171717; color:#fff; font-size:16px; }
 button { border:1px solid #eee; background:#eee; color:#111; font-weight:700; cursor:pointer; }
 button:disabled { opacity:.55; cursor:default; }
 button:hover:not(:disabled) { background:#fff; }

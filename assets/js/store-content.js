@@ -40,7 +40,14 @@ export function renderStore(input, root, { standalone = false, featured = false 
   const grid = make('div', '', 'store-products');
   for (const product of products.filter(item => item.visible)) {
     const card = make('article', '', 'store-product');
-    const img = make('img'); img.src = standalone && product.image.startsWith('assets/') ? `../${product.image}` : product.image; img.alt = product.title; img.loading = 'lazy'; img.width = 800; img.height = 800;
+    const img = make('img');
+    img.alt = product.title;
+    img.loading = 'lazy';
+    img.decoding = 'async';
+    // Only these two local catalogue images have matching WebP files.
+    const image = product.image.replace(/^assets\/images\/(merch-dispossession|merch-taste-of-death)\.png$/, 'assets/images/$1.webp');
+    img.width = img.height = image === product.image ? 800 : 1080;
+    img.src = standalone && image.startsWith('assets/') ? `../${image}` : image;
     if (featured) {
       // The title and price already identify the product within the same link.
       img.alt = '';
