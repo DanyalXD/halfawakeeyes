@@ -130,6 +130,13 @@ const data = {
         assert.ok(await toggle.evaluate(button => button === document.activeElement));
         assert.equal(await nav.isVisible(), false);
         await toggle.click();
+        const menu = await nav.boundingBox();
+        const listen = await page.locator('.listen-now').boundingBox();
+        assert.ok(menu.y + menu.height < page.viewportSize().height / 2, 'menu leaves the page in view');
+        await page.mouse.click(listen.x + listen.width / 2, listen.y + listen.height / 2);
+        assert.equal(await nav.isVisible(), false, 'tapping outside dismisses the menu');
+        assert.equal(page.url(), origin + '/', 'the tap does not activate Listen now beneath the menu');
+        await toggle.click();
       }
       assert.ok(await nav.locator('a').evaluateAll(links => links.every(link => {
         const { x, y, width, height } = link.getBoundingClientRect();

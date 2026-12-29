@@ -112,51 +112,48 @@ h2 { font-size: clamp(3.4rem, 7vw, 7.5rem); }
   .nav-toggle span { grid-column: 2; width: 1.5rem; height: 1px; background: currentColor; }
   .site-header nav { display: none; }
   html:has(.site-header.menu-open) { overflow: hidden; }
+  /* A tap on the dimmed page closes the menu without activating links underneath. */
+  body:has(.site-header.menu-open)::after {
+    content: "";
+    position: fixed;
+    inset: 0;
+    z-index: 19;
+    cursor: pointer;
+    background: linear-gradient(#000e 30%, #0009 72%);
+  }
   .site-header.menu-open nav {
-    display: block;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     position: absolute;
-    isolation: isolate;
     inset: 100% 0 auto;
-    height: calc(100vh - var(--bar));
-    height: calc(100dvh - var(--bar));
+    max-height: calc(100vh - var(--bar));
+    max-height: calc(100dvh - var(--bar));
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 2svh var(--edge) max(1.5rem, env(safe-area-inset-bottom));
+    padding: .875rem var(--edge);
     background: var(--header-bg);
-    font: 400 clamp(2rem, min(12vw, 6.5svh), 4rem)/1.1 var(--font-display);
-    letter-spacing: normal;
-  }
-  .site-header nav::before {
-    content: "";
-    position: absolute;
-    z-index: -1;
-    inset: 52% 0 0;
-    background: center 55% / cover url('../images/slay-contact-960.webp');
-    filter: grayscale(1);
-    mask-image: linear-gradient(transparent, #0009 48%, #0006);
+    border-block: 1px solid var(--header-line);
+    font-size: 1rem;
   }
   .site-header nav a {
-    justify-content: space-between;
-    padding-block: clamp(.65rem, 1.8svh, 1.4rem);
-    border-bottom: 1px solid var(--header-line);
+    justify-content: center;
+    min-height: max(44px, 3.25rem);
+    text-align: center;
+    overflow-wrap: anywhere;
   }
-  .site-header nav a:first-child { border-top: 1px solid var(--header-line); }
-  .site-header nav a:not(.nav-end)::after { content: "→" / ""; }
-  .site-header nav a::after, .site-header nav a span { font: 1.4rem/1 monospace; }
-  .site-header nav a[aria-current]::after {
-    content: "";
-    width: .5rem;
-    height: .5rem;
-    margin-inline: .17rem;
-    border-radius: 50%;
-    background: currentColor;
+  .site-header nav span { display: none; }
+  .site-header nav a:is([aria-current], :active) {
+    text-decoration: underline;
+    text-underline-offset: .45em;
+    text-decoration-thickness: 1px;
   }
-  @media (max-height: 42rem) {
-    .site-header nav::before { opacity: .55; }
-  }
-  @media (max-height: 30rem) {
-    .site-header nav a { padding-block: .25rem; }
-    .site-header nav::before { content: none; }
+  .site-header nav .nav-end:nth-child(odd) {
+    grid-column: 1 / -1;
+    border-top: 1px solid var(--header-line);
+    margin-top: .625rem;
+    padding-top: .875rem;
+    font-size: .875rem;
+    opacity: .78;
   }
 }
 
