@@ -18,9 +18,7 @@
 #store-controls { border: 0; padding: 0; margin: 0; min-width: 0; }
 #store-preview[hidden] { display: none; }
 
-.store-page .site-header { background: rgba(8, 8, 8, .96); }
 .store-page #store-catalog { padding-top: clamp(8rem, 14vw, 12rem); min-height: 45vh; }
-.store-page .site-header a[aria-current="page"] { border-bottom: 1px solid currentColor; }
 .store-load-status { margin: 0; padding: 1.5rem 6vw; }
 .store-load-status:empty, .store-load-status[hidden] { display: none; }
 .store-help { border-top: 1px solid var(--line); }

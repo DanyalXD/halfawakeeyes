@@ -9,7 +9,6 @@
   --accent-strong: #ffffff;
 }
 
-.site-header.scrolled { background: rgba(8, 8, 8, .9); }
 .hero-image img {
   /* Balance headroom and the band on wide viewports. */
   object-position: center 24%;
@@ -59,14 +58,6 @@
 .signup-fields input::placeholder { color: var(--muted); }
 
 @media (max-width: 800px) {
-  .site-header, .site-header.scrolled { height: 60px; padding: 8px 1.25rem; }
-  .site-header { background: transparent; }
-  .site-header.scrolled, .site-header.menu-open { background: rgba(8, 8, 8, .96); }
-  .site-header .wordmark { font-size: 1.15rem; }
-  .nav-toggle { width: 44px; height: 44px; padding: 12px; }
-  .nav-toggle span { width: 20px; margin: 5px 0; }
-  .site-header nav { background: rgba(8, 8, 8, .96); padding: .35rem 1rem .65rem; }
-  .site-header nav a { display: flex; align-items: center; min-height: 44px; padding: .5rem 0; }
   .hero {
     display: flex;
     flex-direction: column;
@@ -132,9 +123,6 @@
 }
 
 /* Keep the navigation and key actions legible on the concert photography. */
-.site-header nav a { display: inline-flex; align-items: center; min-height: 44px; }
-.site-header { padding-block: .65rem; }
-.site-header.menu-open nav { max-height: calc(100dvh - 60px); overflow-y: auto; }
 .hero .eyebrow, .shows-heading .eyebrow { display: flex; align-items: center; gap: .9rem; color: var(--paper); }
 .hero .eyebrow::before, .shows-heading .eyebrow::before {
   content: "";
@@ -166,7 +154,6 @@
   .hero h1 { font-size: min(10.5vw, 10rem); gap: .18em; text-shadow: 0 2px 16px rgba(0,0,0,.65); }
 }
 @media (max-width: 800px) {
-  .site-header { padding-block: 8px; }
   .hero .eyebrow { font-size: clamp(.57rem, 2.8vw, .65rem); letter-spacing: .12em; }
   .hero .eyebrow::before { display: none; }
   .hero-actions .button { min-width: 0; font-size: clamp(.68rem, 3vw, .78rem); letter-spacing: .09em; }

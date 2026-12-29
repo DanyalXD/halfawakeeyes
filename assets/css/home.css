@@ -11,14 +11,11 @@
 [hidden] { display: none !important; }
 :focus-visible { outline: 2px solid currentColor; outline-offset: 4px; }
 h2 { line-height: 1; text-wrap: balance; overflow-wrap: anywhere; }
-main[id], section[id] { scroll-margin-top: 4.5rem; }
-.site-header, .site-header.scrolled { padding: .85rem 4vw; }
-.site-header.scrolled, .site-header.menu-open { background: #0a0a0af2; border-bottom: 1px solid var(--line); }
-.site-header .wordmark { display: inline-flex; align-items: center; gap: .85rem; font-size: 1.35rem; }
-.wordmark img { object-fit: contain; }
-.site-header nav { font-size: .76rem; letter-spacing: .12em; }
-.site-header nav a { display: flex; align-items: center; min-height: 44px; gap: .6rem; }
-.site-header .epk-link { padding-left: 2vw; border-left: 1px solid var(--line-strong); }
+main[id], section[id] { scroll-margin-top: var(--bar); }
+.site-header:not(.scrolled, .menu-open) {
+  background: linear-gradient(#0009, transparent);
+  --header-line: #ffffff38;
+}
 /* The bundled typefaces omit the diagonal arrow on outbound links. */
 a > span[aria-hidden="true"] { font-family: monospace; }
 .button { min-height: 50px; padding: .8rem 1.6rem; font-weight: 500; gap: .8rem; }
@@ -190,8 +187,6 @@ a > span[aria-hidden="true"] { font-family: monospace; }
   .hero-image img { object-position: 50% 29%; }
 }
 @media (max-width: 1060px) {
-  .site-header nav { gap: 1.15rem; font-size: .72rem; }
-  .site-header .wordmark { font-size: 1.15rem; }
   .release-feature { grid-template-columns: minmax(0, .9fr) minmax(0,1.1fr); gap: 4vw; }
   .streaming-links { gap: .5rem .875rem; }
   .streaming-links a { letter-spacing: .04em; font-size: .75rem; }
@@ -199,11 +194,6 @@ a > span[aria-hidden="true"] { font-family: monospace; }
   #next-show-details { padding-left: 1.25rem; }
 }
 @media (max-width: 800px) {
-  .site-header, .site-header.scrolled { height: 62px; padding: 0 1.25rem; }
-  .nav-toggle { padding: .65rem; }
-  .nav-toggle span { margin: 5px 0; }
-  .site-header nav { background: #0a0a0af7; gap: 0; padding: .5rem 1.25rem 1.25rem; max-height: calc(100dvh - 62px); overflow: auto; }
-  .site-header nav a, .site-header .epk-link { border-left: 0; padding: .6rem 0; font-size: .8rem; }
   .hero { min-height: max(100svh, 34rem); }
   .hero-image img { object-position: center 25%; }
   .hero-shade {
