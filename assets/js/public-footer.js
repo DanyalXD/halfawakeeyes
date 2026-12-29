@@ -18,11 +18,11 @@ export function installPublicFooter() {
   const brand = document.createElement('a');
   brand.className = 'hae-footer-brand';
   brand.textContent = 'Half Awake Eyes';
-  brand.href = new URL('../../index.html', import.meta.url).href;
+  brand.href = new URL('../../', import.meta.url).href;
   const links = document.createElement('nav');
   links.dataset.publicFooterLinks = '';
   links.setAttribute('aria-label', analyticsNotice ? 'Privacy controls' : 'Footer navigation');
-  const navigation = analyticsNotice ? [] : [['Home', 'index.html'], ['Press & bookings', 'epk.html'], ['Privacy', 'privacy.html']];
+  const navigation = analyticsNotice ? [] : [['Home', ''], ['Press & bookings', 'epk.html'], ['Privacy', 'privacy.html']];
   for (const [label, page] of navigation) {
     const link = document.createElement('a');
     link.textContent = label;

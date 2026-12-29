@@ -1,5 +1,5 @@
 import { firebaseConfig } from './public-site-utils.js?v=20261008-privacy-anchor';
-import { renderStore, storeFromHomepage } from './store-content.js?v=20261005-store-page';
+import { renderStore, storeFromHomepage } from './store-content.js?v=20261229-public';
 
 const status = document.getElementById('store-load-status');
 async function loadStore() {

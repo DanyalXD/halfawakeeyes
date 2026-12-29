@@ -23,9 +23,11 @@ document.addEventListener('keydown', event => {
     toggle.focus();
   }
 });
-document.addEventListener('click', event => {
-  if (!header.contains(event.target)) closeMenu();
-});
+function closeOutsideMenu(event) {
+  if (header.classList.contains('menu-open') && !header.contains(event.target)) closeMenu();
+}
+document.addEventListener('focusin', closeOutsideMenu);
+document.addEventListener('click', closeOutsideMenu);
 window.matchMedia('(min-width: 801px)').addEventListener('change', event => {
   if (event.matches) closeMenu();
 });

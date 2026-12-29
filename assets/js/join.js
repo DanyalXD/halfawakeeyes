@@ -21,6 +21,11 @@ async function initialise() {
     const analytics = createSiteAnalytics({serverTimestamp, db, doc, setDoc, pageName: context.pageName, pagePath: context.pagePath,
       isDisabled: ['localhost', '127.0.0.1', ''].includes(location.hostname), getContext: () => context });
     void analytics.logPageViewOnce();
+    input.addEventListener('input', () => {
+      if (!input.hasAttribute('aria-invalid')) return;
+      input.removeAttribute('aria-invalid');
+      setStatus('');
+    });
     button.disabled = false;
     setStatus('');
     form.addEventListener('submit', async event => {
@@ -28,9 +33,11 @@ async function initialise() {
       if (button.disabled) return;
       if (!isValidEmailAddress(input.value)) {
         setStatus('Enter a valid email address.', true);
+        input.setAttribute('aria-invalid', 'true');
         input.focus();
         return;
       }
+      input.removeAttribute('aria-invalid');
       button.disabled = true;
       button.textContent = 'Joining…';
       form.setAttribute('aria-busy', 'true');
@@ -43,6 +50,8 @@ async function initialise() {
         input.hidden = true;
         form.querySelector('label').hidden = true;
         setStatus('Thanks for joining. Keep an eye on your inbox for news from the band.');
+        status.tabIndex = -1;
+        status.focus();
       } catch {
         setStatus('We couldn’t add that address. If you’ve joined before, no further action is needed.', true);
         button.disabled = false;

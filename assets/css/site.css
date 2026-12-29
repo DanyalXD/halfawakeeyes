@@ -1,6 +1,9 @@
 * { box-sizing: border-box; }
 html { scroll-behavior: smooth; }
+/* Keep focused controls clear of the fixed header, including when tabbing backwards. */
+main :is(a, button, input, summary, video):focus { scroll-margin-top: calc(var(--bar, 5rem) + .75rem); }
 section[id], main[id] { scroll-margin-top: 6rem; }
+main[tabindex="-1"]:focus-visible, section[tabindex="-1"]:focus-visible { outline-offset: -3px; }
 :focus-visible { outline: 2px solid var(--paper); outline-offset: 5px; }
 .skip-link { position: fixed; top: .5rem; left: .5rem; z-index: 50; padding: .8rem 1rem; background: var(--paper); color: var(--ink); transform: translateY(-150%); }
 .skip-link:focus { transform: translateY(0); }
@@ -103,7 +106,7 @@ footer .wordmark { color: var(--paper); }
 @media (max-width: 800px) {
   .site-header { padding: 1rem 1.2rem; }
   .nav-toggle { display: block; }
-  .site-header nav { position: absolute; top: 100%; left: 0; width: 100%; display: none; flex-direction: column; align-items: stretch; gap: 0; padding: 1rem 1.2rem 1.5rem; background: rgba(8, 10, 12, .96); }
+  .site-header nav { position: absolute; top: 100%; left: 0; width: 100%; display: none; max-height: calc(100dvh - 60px); overflow-y: auto; flex-direction: column; align-items: stretch; gap: 0; padding: 1rem 1.2rem 1.5rem; background: rgba(8, 10, 12, .96); }
   .site-header nav a { padding: .9rem 0; border-bottom: 1px solid var(--line); }
   .site-header.menu-open nav { display: flex; }
   .hero-image img { object-position: 57% center; }
