@@ -43,6 +43,7 @@ function displayPosition(position) {
   seek.disabled = !duration;
   seek.max = duration || 1;
   seek.value = position;
+  seek.style.setProperty('--progress', progress * 100 + '%');
   seek.setAttribute('aria-valuetext', clock(position) + ' of ' + clock(duration));
   elapsed.textContent = clock(position);
   total.textContent = clock(duration);

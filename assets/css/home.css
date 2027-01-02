@@ -70,18 +70,30 @@ a > span[aria-hidden="true"] { font-family: monospace; }
 .hero-copy {
   position: absolute;
   inset: 59% var(--edge) auto;
+  container-type: inline-size;
   text-align: left;
 }
-.hero h1 {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  font: 400 13.5vw/.83 var(--font-display);
+.hero .band-name, .vinyl-head .band-name {
+  font-family: var(--font-display);
+  font-weight: 400;
+  font-kerning: none;
   font-synthesis: none;
-  color: var(--name);
-  letter-spacing: .035em;
-  gap: 0;
+  letter-spacing: .03em;
+  word-spacing: -.03em;
+  text-transform: uppercase;
 }
+/* Roabla closes both A–W pairs by .2em, making their strokes touch. */
+.band-name .wordmark-w { display: inline; margin-inline: -.1em; }
+.hero h1 {
+  display: block;
+  text-align: center;
+  white-space: nowrap;
+  font-size: 14.2cqi;
+  line-height: .83;
+  color: var(--name);
+  padding-inline-start: .03em;
+}
+.hero h1 .eyes { display: inline; }
 .hero-caption {
   display: flex;
   justify-content: space-between;
@@ -126,17 +138,17 @@ a > span[aria-hidden="true"] { font-family: monospace; }
 }
 @media (max-width: 600px) and (max-aspect-ratio: 2/3) {
   .hero-copy { top: min(47%, 32svh + 30vw); }
-  .hero h1 { flex-wrap: wrap; font-size: 19vw; row-gap: .05em; }
-  .hero h1 span:last-child { width: 100%; text-align: center; }
+  .hero h1 { font-size: 20.6cqi; }
+  .hero h1 .eyes { display: block; margin-top: .05em; }
   .hero-caption { margin-top: 1rem; }
 }
 @media (min-aspect-ratio: 2/1) {
-  .hero h1 { font-size: 26svh; justify-content: center; gap: .2em; }
+  .hero h1 { font-size: 26svh; }
   .hero-caption { max-width: 188svh; margin-inline: auto; font-size: 4svh; }
 }
 @media (max-height: 540px) and (orientation: landscape) {
   .hero-copy { top: 54%; }
-  .hero h1 { font-size: min(13.5vw, 23svh); }
+  .hero h1 { font-size: min(14.2cqi, 23svh); }
   .hero-image img { object-position: center 36%; }
   .hero-caption { font-size: 1.1rem; }
   .listen-now { bottom: 4px; }

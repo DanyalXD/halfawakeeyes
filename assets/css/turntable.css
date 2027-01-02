@@ -8,84 +8,81 @@
 }
 html:has(#turntable[open]) { overflow: hidden; }
 #turntable {
-  color: var(--paper);
-  background:
-    radial-gradient(ellipse at 22% 28%, #ffffff14, transparent 60%),
-    linear-gradient(115deg, #141414, #0b0b0b 70%);
-  width: min(1180px, 96vw);
+  --gutter: clamp(16px, 2.4vw, 32px);
+  color-scheme: light;
+  color: var(--black);
+  background: var(--signal);
+  font: 400 1rem/1.25 var(--grotesk);
+  letter-spacing: -.03em;
+  width: min(1200px, 95vw);
   max-width: none;
-  max-height: 96vh;
   max-height: 96dvh;
   overscroll-behavior: contain;
-  padding: 0 clamp(18px, 3vw, 40px) clamp(20px, 3vw, 36px);
-  border: 1px solid #ffffff21;
-  box-shadow: 0 30px 100px #000e;
+  padding: var(--gutter);
+  border: 0;
 }
-#turntable::backdrop { background: #040404ec; }
+#turntable::backdrop { background: #000c; }
 #turntable button {
   display: grid;
   place-items: center;
-  background: transparent;
-  color: inherit;
-  font: inherit;
-  border: 0;
-  padding: 0;
   min-width: 44px;
   min-height: 44px;
+  font: inherit;
+  letter-spacing: inherit;
+  color: inherit;
+  border: 0;
+  padding: 0;
+  background: transparent;
   cursor: pointer;
 }
 #turntable button:disabled { cursor: default; }
-#turntable :focus-visible { outline: 2px solid var(--paper); outline-offset: 2px; }
+#turntable :focus-visible { outline: 2px solid var(--black); outline-offset: 3px; }
 .vinyl-head {
-  position: relative;
-  z-index: 2;
   display: flex;
   align-items: center;
-  gap: 14px;
-  border-bottom: 1px solid var(--line);
-  padding-block: 14px;
-  margin-bottom: 16px;
+  gap: 12px;
+  margin-bottom: var(--gutter);
 }
 .vinyl-head h2 {
   display: flex;
   align-items: center;
-  gap: 18px;
-  font: 400 .8rem/1 var(--font-label);
-  letter-spacing: .19em;
-  color: #c2c0b9;
+  gap: .9em;
+  font: 500 clamp(1.25rem, 2vw, 1.65rem)/1 var(--grotesk);
+  text-transform: none;
+  letter-spacing: -.055em;
 }
-.vinyl-head h2 span {
-  color: var(--paper);
-  font: normal clamp(1.4rem, 2.3vw, 1.95rem)/1 var(--font-display);
-  letter-spacing: 0;
-  padding-right: 18px;
-  border-right: 1px solid var(--line);
+.vinyl-head .band-name {
+  font-size: clamp(1.8rem, 3vw, 2.7rem);
+  white-space: nowrap;
 }
-.vinyl-head img { object-fit: contain; }
+#turntable .vinyl-close, #turntable .vinyl-controls button {
+  width: var(--control);
+  height: var(--control);
+  border-radius: 50%;
+  color: var(--signal);
+  background: var(--black);
+}
 .vinyl-close { margin-left: auto; }
-.vinyl-close svg { width: 23px; stroke: currentColor; stroke-width: 1.5; }
+.vinyl-close svg { width: 72%; stroke: currentColor; stroke-width: 1.5; }
 .vinyl-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.72fr) minmax(300px, 1fr);
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
   align-items: center;
-  gap: clamp(18px, 2.6vw, 38px);
+  gap: clamp(20px, 4vw, 68px);
 }
-.vinyl-console {
+.vinyl-unit, .vinyl-console {
   container-type: inline-size;
+  width: 100%;
+  margin-inline: auto;
   position: relative;
   min-width: 0;
   user-select: none;
   -webkit-user-select: none;
 }
-.vinyl-console::after {
-  content: "";
-  display: block;
-  height: clamp(72px, 14cqw, 94px);
-}
+.vinyl-console { filter: grayscale(1); }
 .vinyl-chassis {
   --pitch: 44deg;
   --yaw: -5deg;
-  --face: clamp(70px, 13cqw, 86px);
   --depth: 4.8cqw;
   --steel: repeating-linear-gradient(0deg, #ffffff03 0 1px, #0000000c 1px 2px);
   position: relative;
@@ -93,19 +90,19 @@ html:has(#turntable[open]) { overflow: hidden; }
   width: 85%;
   aspect-ratio: 520/370;
   transform-style: preserve-3d;
-  translate: calc(sin(var(--yaw)) * 40cqw);
+  translate: calc(sin(var(--yaw)) * 20cqw);
   transform: perspective(310cqw) rotateX(var(--pitch)) rotateZ(var(--yaw));
 }
 .vinyl-chassis::before, .vinyl-chassis::after {
   content: "";
   position: absolute;
-  inset: 0 0 calc(-1 * var(--face));
+  inset: 0;
   border-radius: 5px;
   pointer-events: none;
 }
 .vinyl-chassis::before {
   background: #050505;
-  box-shadow: 0 1.7cqw 2cqw 1.2cqw #000e, 2cqw 4cqw 6cqw #0008;
+  box-shadow: 0 1.4cqw 1.6cqw #0004, 1cqw 3cqw 4cqw #0002;
   transform: translateZ(calc(-1 * var(--depth)));
 }
 .vinyl-chassis::after {
@@ -122,7 +119,7 @@ html:has(#turntable[open]) { overflow: hidden; }
 }
 .vinyl-side {
   width: var(--depth);
-  height: calc(100% + var(--face));
+  height: 100%;
   background: linear-gradient(90deg, #262625, #111 9%, #080808);
   transform-origin: left;
   transform: rotateY(90deg);
@@ -131,7 +128,7 @@ html:has(#turntable[open]) { overflow: hidden; }
 .vinyl-edge {
   width: 100%;
   height: var(--depth);
-  top: calc(100% + var(--face));
+  top: 100%;
   transform-origin: top;
   transform: rotateX(-90deg);
   border-top: 1px solid #575753;
@@ -163,7 +160,7 @@ html:has(#turntable[open]) { overflow: hidden; }
   padding-top: 5.5%;
   background: url("../images/hae-logo-white.png") center top / auto 55% no-repeat;
   text-align: center;
-  font: 500 1.65cqw/1.2 var(--font-label);
+  font: 500 1.65cqw/1.2 var(--mono);
   color: white;
   opacity: .63;
   letter-spacing: .18em;
@@ -381,9 +378,9 @@ html:has(#turntable[open]) { overflow: hidden; }
   width: 44%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: #dbd8ce;
-  color: #161615;
-  font: 500 11px/1 var(--font-label);
+  background: var(--signal);
+  color: var(--black);
+  font: 500 11px/1 var(--mono);
 }
 .vinyl-mat .vinyl-disc { width: 98.5%; container-type: inline-size; }
 .vinyl-mat .vinyl-label {
@@ -401,109 +398,75 @@ html:has(#turntable[open]) { overflow: hidden; }
   white-space: nowrap;
   letter-spacing: .09em;
 }
-.vinyl-controls {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  width: 100%;
-  height: var(--face);
+/* Keep the touch controls level as the deck tilts. */
+.vinyl-controls, .vinyl-progress {
   display: flex;
   align-items: center;
-  gap: 3.5cqw;
-  padding-inline: 4cqw;
-  transform-style: preserve-3d;
+  gap: clamp(8px, 3cqw, 20px);
 }
-#turntable .vinyl-controls button {
-  position: relative;
-  flex: none;
-  width: clamp(44px, 8.5cqw, 56px);
-  height: clamp(52px, 9cqw, 60px);
-  color: #e8e6df;
-  transform-style: preserve-3d;
+.vinyl-controls { margin-top: 6cqw; }
+#turntable .vinyl-controls button { flex: none; }
+#turntable .vinyl-controls .vinyl-eject {
+  background: transparent;
+  color: var(--black);
+  border: 1px solid;
 }
-.vinyl-controls button::before, .vinyl-controls button::after {
-  content: "";
-  position: absolute;
-  width: 84%;
-  aspect-ratio: 1;
-  border-radius: 50%;
-  background: conic-gradient(#4c4c49, #deded9 18%, #363633 35%, #686865 57%, #e1e1dd 76%, #4c4c49);
-  box-shadow: 0 0 0 2px #080808, 0 1px 0 3px #454542, 2px 4px 5px #000c;
+#turntable .vinyl-controls button:disabled { opacity: .42; }
+#turntable .vinyl-controls button:enabled:hover, #turntable .vinyl-close:hover {
+  background: #343434;
+  color: white;
 }
-.vinyl-controls button::after {
-  width: 78%;
-  transform: translateZ(3px);
-  background: linear-gradient(125deg,#393937,#1e1e1c 55%,#101010);
-  box-shadow: inset 0 1px #9f9e98, 0 1px 0 #080808, 0 2px 1px #181818;
-}
-.vinyl-controls .vinyl-eject::before, .vinyl-controls .vinyl-eject::after { border-radius: 3px; aspect-ratio: 1.22; }
-.vinyl-controls svg { position: relative; width: 32%; fill: currentColor; transform: translateZ(3.5px); }
-.vinyl-controls button:disabled svg { opacity: .52; }
-.vinyl-controls button:enabled:hover::after { filter: brightness(1.35); }
-.vinyl-controls button:enabled:active::after { transform: translateZ(1px); }
-.vinyl-controls button:enabled:active svg { transform: translateZ(1.5px); }
+.vinyl-controls svg { width: 42%; fill: currentColor; }
 .is-playing .play-icon, #turntable:not(.is-playing) .pause-icon { display: none; }
-.is-playing .vinyl-play svg { filter: drop-shadow(0 0 3px #fff8); }
 .vinyl-readout { min-width: 0; flex: 1; }
-.vinyl-status { margin: 0; text-align: center; font: 400 14px/1.1 var(--font-label); }
+.vinyl-status { margin: 0; text-align: center; font-size: 1rem; }
 .vinyl-status:not(.is-error) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 .vinyl-status.is-error + .vinyl-progress { display: none; }
 .vinyl-progress {
-  display: flex;
-  gap: 1.7cqw;
-  align-items: center;
-  font: 500 clamp(12px, 2.45cqw, 16px)/1 var(--font-label);
-  font-variant-numeric: tabular-nums;
-  color: #e0ded7;
-  text-shadow: 0 1px 2px #000;
+  font: 400 clamp(.75rem, 3cqw, .9rem)/1 var(--mono);
+  letter-spacing: normal;
 }
 .vinyl-seek {
-  --cap: linear-gradient(90deg, transparent 43%, #e3e2d9 44% 56%, transparent 57%),
-    linear-gradient(#aaa, #343432 10%, #161616 35%, #393937 80%, #090909 90%);
-  --bevel: inset 1px 0 #686865, inset -1px 0 #080808, 1px 3px 3px #000b;
   appearance: none;
   margin: 0;
   min-width: 0;
   flex: 1;
-  height: 48px;
+  height: 44px;
   cursor: pointer;
   touch-action: none;
-  background:
-    repeating-linear-gradient(90deg,#bebeb7 0 1px,transparent 1px 10%) left 8px / 100% 7px no-repeat,
-    repeating-linear-gradient(90deg,#737372 0 1px,transparent 1px 2%) left 12px / 100% 3px no-repeat,
-    linear-gradient(#030303, #111 75%, #585855) center / 100% 6px no-repeat;
+  background: linear-gradient(to right, var(--black) var(--progress, 0%), #aaa 0) center / 100% 2px no-repeat;
 }
 .vinyl-seek::-webkit-slider-thumb {
-  appearance: none; width: 16px; height: 29px; border-radius: 2px;
-  background: var(--cap); box-shadow: var(--bevel);
+  appearance: none; width: 14px; height: 14px; border-radius: 50%; background: var(--black);
 }
 .vinyl-seek::-moz-range-thumb {
-  border: 0; width: 16px; height: 29px; border-radius: 2px;
-  background: var(--cap); box-shadow: var(--bevel);
+  border: 0; width: 14px; height: 14px; border-radius: 50%; background: var(--black);
 }
-.vinyl-seek:disabled { opacity: .65; cursor: default; }
-@container (max-width: 400px) {
-  .vinyl-controls { gap: 1.45cqw; padding-inline: 1.9cqw; }
-  .vinyl-progress { gap: 1cqw; }
+.vinyl-seek:disabled { opacity: .5; cursor: default; }
+
+#vinyl-hint {
+  margin: 1em 0 0;
+  text-align: center;
+  font-size: clamp(.875rem, 3.1cqw, 1.125rem);
+  text-wrap: balance;
 }
+#vinyl-hint span { display: block; }
 .vinyl-collection {
   container-type: inline-size;
   width: 100%;
-  max-width: 405px;
+  max-width: 475px;
   justify-self: center;
 }
-#vinyl-hint span { display: block; }
-#vinyl-hint { margin: 0 0 15px; font-size: .95rem; color: #c7c5bf; line-height: 1.3; text-align: center; text-wrap: balance; }
 .vinyl-crate {
-  --row: clamp(46px, 14.8cqw, 59px);
-  --box: clamp(52px, 21cqw, 86px);
+  --row: clamp(46px, 14cqw, 66px);
+  --box: clamp(52px, 19cqw, 90px);
   --wood: repeating-linear-gradient(1deg, #0002 0 1px, #ffffff04 2px 3px, transparent 4px 6px),
-    linear-gradient(112deg, #403d37, #262420 44%, #171614 110%);
+    linear-gradient(112deg, #383838, #1d1d1d 44%, #121212 110%);
   position: relative;
   margin: auto;
   width: 97%;
   padding-top: 2.6cqw;
-  filter: drop-shadow(0 13px 11px #0009);
+  filter: grayscale(1) drop-shadow(0 8px 8px #0003);
 }
 .vinyl-crate::before, .vinyl-crate::after {
   content: "";
@@ -567,32 +530,34 @@ html:has(#turntable[open]) { overflow: hidden; }
     linear-gradient(#0c0c0c15 15%, #090909cb 86%),
     url("../images/ep-cover-800.webp") center 9% / 100% auto;
   box-shadow: inset 0 1px #ffffff52, inset 0 2px #000, inset 1px 0 #ffffff14, 0 -2px 5px #000b;
-  color: #e7e4dc;
+  color: var(--signal);
 }
 .vinyl-catalogue {
   display: grid;
   place-items: center;
-  width: clamp(24px, 7.2cqw, 29px);
-  aspect-ratio: 1.22;
-  background: linear-gradient(110deg,#c8c3b5,#ede9df 60%,#c4c1b4);
-  color: #151513;
-  font: 600 clamp(12px, 3.5cqw, 14px)/1 var(--font-label);
-  box-shadow: 0 1px 2px black;
+  width: clamp(22px, 7.2cqw, 33px);
+  height: calc(var(--row) * .4);
+  background: var(--signal);
+  color: var(--black);
+  font: 500 clamp(.7rem, 3.2cqw, .95rem)/1 var(--mono);
 }
 .vinyl-title {
   margin-right: auto;
-  font: 400 clamp(12px, 3.75cqw, 15px)/1.5 var(--font-label);
-  letter-spacing: .025em;
-  text-transform: uppercase;
+  font: 500 clamp(.8rem, 4cqw, 1.2rem)/calc(var(--row) * .4) var(--grotesk);
+  letter-spacing: -.04em;
 }
-.vinyl-length { color: #b0aea8; font: clamp(10px, 3cqw, 12px)/2 monospace; }
+.vinyl-length {
+  color: #ddd;
+  font: 400 clamp(.68rem, 3cqw, .875rem)/calc(var(--row) * .4) var(--mono);
+  letter-spacing: 0;
+}
 .vinyl-choice[aria-pressed="true"] .vinyl-jacket {
-  color: #171715;
-  background: linear-gradient(109deg,#e3dfd5,#c1bcb2 86%,#989489);
-  box-shadow: inset 0 1px #fcf9ef, 0 -2px 5px #000a;
+  color: var(--black);
+  background: var(--signal);
+  box-shadow: 0 -2px 5px #000a;
 }
-.vinyl-choice[aria-pressed="true"] .vinyl-catalogue { background: #181817; color: var(--paper); }
-.vinyl-choice[aria-pressed="true"] .vinyl-length { color: #383834; }
+.vinyl-choice[aria-pressed="true"] .vinyl-catalogue { background: var(--black); color: var(--signal); }
+.vinyl-choice[aria-pressed="true"] .vinyl-length { color: inherit; }
 .vinyl-box-front {
   position: relative;
   z-index: 2;
@@ -625,7 +590,7 @@ html:has(#turntable[open]) { overflow: hidden; }
   box-shadow: inset 0 .9cqw 1cqw black, 0 1px 1px #817d74, 0 -1px 1px #111;
 }
 #turntable .vinyl-choice:focus-visible { outline: none; }
-#turntable .vinyl-choice:focus-visible .vinyl-jacket { box-shadow: inset 0 0 0 2px #fff; }
+#turntable .vinyl-choice:focus-visible .vinyl-jacket { box-shadow: inset 0 0 0 2px currentColor; }
 .vinyl-ghost {
   position: fixed;
   width: var(--size);
@@ -639,9 +604,9 @@ html:has(#turntable[open]) { overflow: hidden; }
   .vinyl-choice .vinyl-disc { transition: translate .2s ease; }
   .vinyl-choice:hover .vinyl-disc { translate: 0 -5px; }
 }
-@container (max-width: 335px) {
-  .vinyl-jacket { gap: 2cqw; padding-inline: 3%; }
-  .vinyl-title { font-size: 11.5px; letter-spacing: 0; }
+@container (max-width: 355px) {
+  .vinyl-jacket { gap: 1.8cqw; padding-inline: 2.5%; }
+  .vinyl-title { font-size: 3.95cqw; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .vinyl-mat .vinyl-disc { animation: seat-record .3s ease-out; }
@@ -657,56 +622,49 @@ html:has(#turntable[open]) { overflow: hidden; }
   @keyframes vinyl-spin { to { transform: rotate(1turn); } }
 }
 
-@media (max-width: 800px) {
-  #turntable { width: min(96vw, 500px); padding: 0 14px 11px; }
-  .vinyl-head { padding-block: 6px; margin-bottom: 4px; gap: 9px; }
-  .vinyl-head h2 { font-size: .68rem; gap: 10px; letter-spacing: .12em; }
-  .vinyl-head h2 span { font-size: 1.23rem; padding-right: 10px; }
-  .vinyl-head img { width: 15px; }
-  .vinyl-layout { grid-template-columns: minmax(0, 1fr); gap: 11px; }
-  .vinyl-console { max-width: min(410px, 44dvh); margin-inline: auto; width: 100%; }
-  .vinyl-crate { --row: clamp(44px, 5.8dvh, 59px); --box: clamp(42px, 7.5dvh, 80px); }
-  #vinyl-hint { text-align: center; margin-bottom: 12px; font-size: .875rem; line-height: 1.25; }
+/* Stack the deck and crate on portrait screens. Size the deck as a unit
+   so the tonearm, its hit area and the platter stay in proportion. */
+@media (max-width: 900px) and (orientation: portrait) {
+  #turntable { --gutter: 14px; width: min(96vw, 53dvh, 535px); }
+  .vinyl-head { margin-bottom: 10px; }
+  .vinyl-head h2 { flex-direction: column; align-items: start; gap: 2px; font-size: 1rem; }
+  .vinyl-head .band-name { font-size: min(6.6vw, 2rem); }
+  .vinyl-layout { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .vinyl-console { max-width: 41dvh; }
+  .vinyl-controls { margin-top: 4cqw; }
+  #vinyl-hint { margin-top: 10px; }
+  .vinyl-crate { --row: clamp(44px, 5.9dvh, 66px); --box: clamp(44px, 6.5dvh, 90px); }
 }
-@media (max-width: 800px) and (max-height: 770px) {
-  #turntable { max-height: 98dvh; padding-bottom: 6px; }
-  .vinyl-head { padding-block: 0; margin-bottom: 0; }
-  .vinyl-console { max-width: max(246px, 43dvh); }
-  .vinyl-layout { gap: 9px; }
-  #vinyl-hint { font-size: .82rem; margin-bottom: 5px; }
-}
-@media (max-width: 359px) {
-  #turntable { padding-inline: 10px; }
-  .vinyl-head img { display: none; }
-  #vinyl-hint { margin-bottom: 1px; }
-  .vinyl-head h2 span { font-size: 1.1rem; }
-}
-@media (orientation: landscape) and (max-height: 520px) {
-  #turntable { width: min(97vw, 900px); padding: 0 14px 10px; max-height: 98dvh; }
-  .vinyl-head { padding-block: 0; margin-bottom: 4px; }
-  .vinyl-crate { --row: 38px; --box: 34px; }
-  .vinyl-head h2 span { font-size: 1.3rem; }
-  .vinyl-layout { grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 16px; }
-  .vinyl-console { max-width: max(246px, 94dvh); margin-inline: auto; width: 100%; }
-  #vinyl-hint { font-size: .82rem; line-height: 1.2; margin-bottom: 6px; }
-}
-
-@media (max-height: 680px) {
-  #vinyl-hint span { display: none; }
-  .vinyl-crate { padding-top: 1.5cqw; --box: 38px; }
+@media (max-height: 775px) and (orientation: portrait) {
+  #turntable { --gutter: 10px; width: min(96vw, 390px); max-height: 98dvh; }
+  .vinyl-head { margin-bottom: 7px; }
+  .vinyl-layout { gap: 6px; }
+  .vinyl-console { max-width: 38dvh; }
+  #vinyl-hint { font-size: .82rem; margin-top: 6px; }
+  .vinyl-crate { --row: clamp(36px, 6.3dvh, 46px); --box: 6.6dvh; padding-top: 1.25cqw; }
+  #turntable .vinyl-choice { min-height: var(--row); }
   .vinyl-box-front { margin-top: 1cqw; }
-  .vinyl-layout { row-gap: 6px; }
-  .vinyl-catalogue { width: 21px; }
-}
-@media (max-height: 610px) and (orientation: portrait), (max-height: 400px) and (orientation: landscape) {
-  #turntable .vinyl-choice { min-height: 37px; }
-  .vinyl-crate { --row: 38px; --box: 32px; }
-  .vinyl-title { font-size: 11px; }
-  .vinyl-length { font-size: 10px; line-height: 1.65; }
-  .vinyl-jacket { padding-top: 3.5px; }
-  .vinyl-console::after { height: 66px; }
 }
 @media (max-height: 610px) and (orientation: portrait) {
-  .vinyl-console { max-width: 235px; }
-  #turntable { padding-bottom: 3px; }
+  #turntable { --gutter: 7px; }
+  .vinyl-console { max-width: 35dvh; }
+  .vinyl-crate { --row: 36px; }
+}
+@media (max-height: 715px) and (orientation: landscape) {
+  #turntable { --gutter: 10px; max-height: 98dvh; width: min(98vw, 200dvh, 1200px); }
+  .vinyl-head { margin-bottom: 7px; }
+  .vinyl-layout { gap: 18px; grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .vinyl-crate { --row: clamp(33px, 10.6dvh, 64px); --box: 11dvh; padding-top: 1cqw; }
+  .vinyl-box-front { margin-top: 1cqw; }
+  #turntable .vinyl-choice { min-height: var(--row); }
+  .vinyl-console { max-width: 69dvh; }
+  .vinyl-controls { margin-top: 3cqw; }
+  #vinyl-hint { font-size: .8rem; margin-top: 4px; }
+}
+@media (max-height: 355px) and (orientation: landscape) {
+  #turntable { --gutter: 6px; }
+  .vinyl-head { margin-bottom: 3px; }
+  .vinyl-head h2 { font-size: 1rem; }
+  .vinyl-head .band-name { font-size: 1.5rem; }
+  .vinyl-console { max-width: 63dvh; }
 }

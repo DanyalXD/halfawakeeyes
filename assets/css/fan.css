@@ -21,20 +21,18 @@
 .site-header > * { pointer-events: auto; }
 .site-header .home-link {
   position: static;
-  min-height: var(--control);
   margin-right: auto;
 }
-.site-header .home-link img {
-  height: var(--control);
-  filter: drop-shadow(0 1px 3px #0008);
-}
-.site-header.scrolled .home-link {
+.site-header .home-link, .vinyl-logo {
+  display: flex;
+  align-items: center;
   justify-content: center;
   width: var(--control);
+  min-height: var(--control);
   border-radius: 50%;
   background: var(--black);
 }
-.site-header.scrolled .home-link img { height: calc(.65 * var(--control)); }
+.site-header .home-link img, .vinyl-logo img { width: auto; height: calc(.65 * var(--control)); }
 .site-header .header-cta, .site-header .nav-toggle, .site-header nav a, .button {
   display: inline-flex;
   align-items: center;
