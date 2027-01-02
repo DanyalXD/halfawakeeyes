@@ -1,4 +1,4 @@
-import { overviewMarkup, setupOverview } from './admin-overview.js?v=20261214-workspace';
+import { overviewMarkup, setupOverview } from './admin-overview.js?v=20270102-overview';
 import { homeDefaults, validateHomeContent, safeContentUrl } from './home-content.js';
 import { canBuyTickets, gigDetailLabel } from './gig-tools.js';
 import { mountStore, setupStore } from './admin-store.js?v=20261005-sumup-collapse';

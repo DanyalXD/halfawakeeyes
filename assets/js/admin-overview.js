@@ -61,14 +61,19 @@ function drawChart(days) {
   $('traffic-total').textContent = days ? number.format(days.reduce((sum,day)=>sum+day[metric],0)) : '—';
   $('traffic-period').textContent = 'Last 7 days';
   chart.setAttribute('aria-label',metrics[metric]+' by day, UTC');
-  if (!days) { chart.textContent='Activity unavailable'; return; }
+  const empty = !days || days.every(day=>day[metric]===0);
+  chart.toggleAttribute('data-empty',empty);
+  if (empty) {
+    chart.textContent = days ? 'No '+metrics[metric].toLowerCase()+' in the last 7 days' : 'Activity unavailable';
+    return;
+  }
   const peak = Math.max(1,...days.map(day=>day[metric]));
   days.forEach((day,index)=>{
     const bar = document.createElement('div');
     const value = number.format(day[metric]);
     const label = index===6 ? 'Today' : dayLabel.format(day.date);
-    bar.title = showDate.format(day.date)+' · '+value+' '+metrics[metric].toLowerCase();
-    bar.style.setProperty('--bar',Math.round(100*day[metric]/peak)+'%');
+    bar.title = showDate.format(day.date)+' · '+metrics[metric]+' · '+value;
+    bar.style.setProperty('--bar',(100*day[metric]/peak)+'%');
     const count=document.createElement('span');
     count.textContent=day[metric]>9999 ? Intl.NumberFormat('en-GB',{notation:'compact'}).format(day[metric]) : value;
     const caption=document.createElement('small');
@@ -95,6 +100,7 @@ export function setupOverview(api) {
     current=null;
     days=null;
     $('traffic-bars').replaceChildren();
+    $('traffic-bars').removeAttribute('data-empty');
     for (const id of ['upcoming-when','upcoming-where','overview-status']) $(id).textContent='';
     for (const id of ['traffic-total','overview-tickets','overview-signups','overview-unread']) $(id).textContent='—';
     $('overview-contacts').textContent='Last 7 days';

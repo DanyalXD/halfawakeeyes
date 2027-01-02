@@ -9,7 +9,7 @@ import { setupAdminLayout, setAdminPagePresentation } from './admin-layout.js?v=
 import { mountGigTools, readGigTools, fillGigTools, setupAdminTools } from './admin-tools.js?v=20261214-mail';
 import { normalizeGigDetails } from './gig-tools.js';
 import { normalizePosterTheme } from './poster-theme.js?v=20260916-palette';
-import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20261214-gigs';
+import { mountWorkflows, setupWorkflows } from './admin-workflows.js?v=20270102-overview';
 import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-app.js";
     import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-auth.js";
     import { addDoc, collection, deleteDoc, doc, getDoc, getDocs, getFirestore, orderBy, limit, onSnapshot, query, runTransaction, writeBatch, setDoc, updateDoc, where } from "https://www.gstatic.com/firebasejs/10.12.0/firebase-firestore.js";
