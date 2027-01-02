@@ -3,7 +3,7 @@ import { upcomingShows, ticketDestination, showPath } from './show-listings.js';
 import { gigDetailLabel } from './gig-tools.js';
 import { createEmailSignupService, firebaseConfig, getTrackingParams, PUBLIC_MIRROR_DOC_ID } from './public-site-utils.js?v=20261008-privacy-anchor';
 import { applyHomeContent } from './home-content.js';
-import { renderStore } from './store-content.js?v=20261229-public';
+import { renderStore } from './store-content.js?v=20270103';
 
 const form = document.getElementById('home-signup');
 const status = document.getElementById('signup-status');

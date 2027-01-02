@@ -1,0 +1,142 @@
+/* The floating controls share the same menu and keyboard behaviour on every fan page. */
+:root {
+  --signal: #f7f7f7;
+  --name: #eaeaea;
+  --black: #090909;
+  --edge: clamp(14px, 1.7vw, 36px);
+  --grotesk: "Helvetica Neue", Helvetica, Arial, "Source Sans 3", monospace;
+  --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  --control: clamp(44px, 3.35vw, 60px);
+  --bar: calc(2 * var(--edge) + var(--control));
+}
+.site-header {
+  --edge: inherit;
+  padding: var(--edge);
+  height: var(--bar);
+  background: transparent;
+  color: var(--signal);
+  gap: 6px;
+  pointer-events: none;
+}
+.site-header > * { pointer-events: auto; }
+.site-header .home-link {
+  position: static;
+  min-height: var(--control);
+  margin-right: auto;
+}
+.site-header .home-link img {
+  height: var(--control);
+  filter: drop-shadow(0 1px 3px #0008);
+}
+.site-header.scrolled .home-link {
+  justify-content: center;
+  width: var(--control);
+  border-radius: 50%;
+  background: var(--black);
+}
+.site-header.scrolled .home-link img { height: calc(.65 * var(--control)); }
+.site-header .header-cta, .site-header .nav-toggle, .site-header nav a, .button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: .5em;
+  padding: 0 .95em;
+  min-width: var(--control);
+  min-height: var(--control);
+  border-radius: 100px;
+  border: none;
+  background: var(--signal);
+  color: var(--black);
+  font: 500 clamp(1.125rem, 1.6vw, 2rem)/1.15 var(--grotesk);
+  text-transform: none;
+  letter-spacing: -.05em;
+  box-shadow: none;
+}
+.site-header .nav-toggle {
+  display: grid;
+  grid-template: 1fr / 1fr;
+  padding: 0;
+  width: var(--control);
+  height: var(--control);
+  cursor: pointer;
+}
+.site-header .nav-toggle::before, .site-header nav a::after { content: none; }
+.site-header .nav-toggle span {
+  grid-area: 1 / 1;
+  justify-self: center;
+  width: 52%;
+  height: 2px;
+  background: currentColor;
+}
+.site-header .nav-toggle span + span { transform: rotate(90deg); }
+.site-header .nav-toggle[aria-expanded="true"] span:first-child { transform: rotate(45deg); }
+.site-header .nav-toggle[aria-expanded="true"] span:last-child { transform: rotate(135deg); }
+.site-header nav { display: none; }
+.site-header.menu-open nav {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  justify-content: flex-start;
+  position: absolute;
+  inset: calc(100% - var(--edge) + 6px) var(--edge) auto auto;
+  padding: 0;
+  min-height: 0;
+  width: auto;
+  max-width: calc(100% - 2 * var(--edge));
+  max-height: calc(100dvh - var(--bar) - 6px);
+  overflow-y: auto;
+  gap: 6px;
+  background: none;
+  border: none;
+  box-shadow: none;
+}
+.site-header nav a, .site-header nav .nav-end:nth-child(odd) {
+  position: static;
+  flex: none;
+  margin: 0;
+  opacity: 1;
+  padding: 0 .95em;
+  border: 0;
+  font-size: clamp(1.125rem, 1.6vw, 2rem);
+}
+.site-header nav span { display: inline; font: 1em/1 var(--mono); }
+.site-header nav [aria-current]::before {
+  content: "";
+  width: .36em;
+  height: .36em;
+  background: currentColor;
+  border-radius: 50%;
+}
+html:has(.site-header.menu-open) { overflow: hidden; }
+body:has(.site-header.menu-open)::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: 19;
+  background: #0009;
+}
+.site-header :focus-visible, .button:focus-visible {
+  outline: 2px solid var(--signal);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 4px #000;
+}
+.site-header.menu-open nav a:focus-visible { outline-color: currentColor; outline-offset: -4px; }
+@media (hover: hover) {
+  .site-header :is(.header-cta,.nav-toggle,nav a):hover, .button:hover {
+    color: var(--signal);
+    background: var(--black);
+    box-shadow: inset 0 0 0 1px var(--signal);
+  }
+}
+/* Keep the band name in the same face on the calendar and the store panel. */
+main .shows-heading .eyebrow, main .merch-details .eyebrow {
+  font: 400 1.45rem/1 var(--font-display);
+  letter-spacing: .01em;
+}
+.site-header.scrolled :is(.header-cta, .nav-toggle):not(:hover, :focus-visible) { box-shadow: inset 0 0 0 1px #0003; }
+
+/* Contrast for the two transparent shirt photographs, including the standalone shop. */
+.store-product img[src$="merch-taste-of-death.webp"] { background-color: #ddd; }
+.store-product img[src$="merch-dispossession.webp"] { background-color: #232323; }
+body #hae-site-footer { padding-inline: var(--edge); background: var(--black); color: #ccc; font-size: 14px; }
+body #hae-site-footer .hae-footer-brand { font: 400 1.45rem/1 var(--font-display); letter-spacing: .01em; }

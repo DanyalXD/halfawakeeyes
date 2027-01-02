@@ -42,7 +42,8 @@ export function renderStore(input, root, { standalone = false, featured = false 
     const card = make('article', '', 'store-product');
     const img = make('img');
     img.alt = product.title;
-    img.loading = 'lazy';
+    // Have the first pair ready for the jump from the menu to the store.
+    img.loading = featured && grid.childElementCount < 2 ? 'eager' : 'lazy';
     img.decoding = 'async';
     // Only these two local catalogue images have matching WebP files.
     const image = product.image.replace(/^assets\/images\/(merch-dispossession|merch-taste-of-death)\.png$/, 'assets/images/$1.webp');

@@ -2,12 +2,16 @@ const links = [...document.querySelectorAll('#site-nav a[href^="#"]')];
 const sections = links.map(link => document.querySelector(link.hash));
 const header = document.querySelector('.site-header');
 const motion = matchMedia('(prefers-reduced-motion: no-preference)');
+const backdrop = document.querySelector('.backdrop');
+const store = document.getElementById('merch');
+const contact = document.getElementById('contact');
+const release = document.querySelector('.release-feature');
 const sleeve = document.querySelector('.sleeve');
 
-function setProgress(element, fraction) {
+function setProgress(element, fraction, property = '--scroll') {
   const value = Math.min(1, Math.max(0, fraction)).toFixed(4);
-  if (element.style.getPropertyValue('--scroll') !== value) {
-    element.style.setProperty('--scroll', value);
+  if (element.style.getPropertyValue(property) !== value) {
+    element.style.setProperty(property, value);
   }
 }
 
@@ -21,7 +25,16 @@ function updatePage() {
     return rect.top <= marker && rect.bottom > marker;
   });
   if (motion.matches) {
+    // Keep the photos anchored while the release and catalogue pass in front.
+    const storeTop = store.getBoundingClientRect().top;
+    const contactTop = contact.getBoundingClientRect().top;
+    const panel = release.getBoundingClientRect();
     const record = sleeve.getBoundingClientRect();
+    setProgress(backdrop, scrollY / (height * 1.6), '--travel');
+    setProgress(backdrop, (height * 1.2 - storeTop) / (height * .65), '--dissolve');
+    // Let the band cross into the uncovered side as the staggered panels trade places.
+    setProgress(backdrop, (height * .9 - contactTop) / (height * .72), '--pan');
+    setProgress(sleeve, (height - panel.top) / (height + panel.height), '--lift');
     setProgress(sleeve, (height - record.top) / ((height + record.height) / 2));
   }
   links.forEach((link, index) => {

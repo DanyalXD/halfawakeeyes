@@ -1,0 +1,110 @@
+/* Live dates, store and press kit share the public masthead and type scale. */
+main {
+  --page-edge: clamp(1.25rem, 5vw, 6rem);
+  color: var(--signal);
+  background: #090909;
+  font-family: var(--grotesk);
+}
+main :is(h1, h2:not(.kicker), .store-product h3) {
+  font-family: inherit;
+  font-weight: 600;
+  text-transform: none;
+  line-height: .95;
+  letter-spacing: -.065em;
+  overflow-wrap: anywhere;
+}
+main :is(.eyebrow, .kicker, .shortcuts, .gig-date, .copy, .social, .portrait figcaption, .show-date, .show-status, .save-date, .share-action) {
+  font-family: var(--mono);
+  letter-spacing: .04em;
+}
+main .shows-heading .eyebrow::before, main .kicker::before { content: none; }
+main :focus-visible { outline-color: currentColor; }
+
+/* Concert masthead and the changing calendar */
+.live-dates-main { padding-top: 0; }
+.shows { width: calc(100% - 2 * var(--page-edge)); }
+.shows-heading { padding: clamp(7rem, 12vw, 13rem) 0 clamp(2.5rem, 6vw, 6rem); }
+.shows-heading::before { filter: grayscale(1) contrast(1.2) brightness(.42); }
+.shows-heading::after { content: none; }
+.shows-heading h1, .store-heading h1 { font-size: 18vw; margin: 0 0 .12em -.045em; }
+.shows-intro { color: inherit; }
+.show-date { border: none; }
+.show-date span { font-family: var(--grotesk); font-weight: 600; letter-spacing: -.065em; }
+.show-info h2 { letter-spacing: -.045em; line-height: 1.05; }
+.show-state { color: inherit; font-size: clamp(1.3rem, 2.5vw, 2.5rem); letter-spacing: -.04em; line-height: 1.15; }
+.show-updates { border-top: 1px solid var(--line); }
+.show-list:has(.show-row) { border-top: none; }
+.show-row:last-child { border-bottom: none; }
+#retry-shows { margin-bottom: 2rem; }
+
+/* Product listings can be replaced in full by the store content module. */
+.store-page #store-catalog, .store-help { padding-inline: var(--page-edge); border: 0; }
+.store-page #store-catalog { padding-block: clamp(7rem, 10vw, 11rem) clamp(3rem, 6vw, 6rem); background: transparent; }
+.store-heading { max-width: none; }
+.store-heading > p:not(.eyebrow) { margin: 0 0 1.25rem; max-width: 42ch; }
+.store-heading .button { text-align: center; }
+.store-products { gap: 3rem 2vw; }
+.store-product h3 { font-size: clamp(1.6rem, 3.2vw, 3rem); }
+.store-product .merch-price { font: 1.1rem/1.3 var(--mono); letter-spacing: normal; }
+.store-product p:empty { display: none; }
+.store-help, .paper { color: #090909; background: var(--signal); }
+.store-help h2 { font-size: clamp(2.7rem, 7vw, 7rem); }
+.store-help details { max-width: none; border-color: #09090955; }
+.store-help summary { font-size: clamp(1.1rem, 2vw, 1.75rem); letter-spacing: -.035em; }
+.store-help p { color: inherit; max-width: 64ch; }
+@media (min-width: 55em) {
+  .store-heading { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 2rem; align-items: end; }
+  .store-heading h1 { grid-column: 1; grid-row: 2 / 4; font-size: 12.75vw; margin-bottom: 0; }
+  .store-heading > p:not(.eyebrow) { grid-area: 2 / 2; width: min(34vw, 40ch); }
+  .store-heading .button { grid-area: 3 / 2; justify-self: start; }
+}
+
+/* Press kit */
+.epk-page main { padding-top: 0; }
+#top-hero { color: inherit; background: transparent; }
+#band-name, #ep-title {
+  font: 400 clamp(4.5rem, 15.5svh, 12.5vw)/.83 var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: .03em;
+  margin-block: 1.5rem;
+  font-synthesis: none;
+}
+#band-name { color: var(--name); }
+#ep-title { font-size: clamp(3rem, 5.6vw, 7rem); }
+.epk-page :is(.shortcuts, .action, .assets, .social, #video-fallback) span[aria-hidden] { font-family: var(--mono); }
+.intro { padding-block: clamp(6rem, 8vw, 9rem) clamp(3rem, 5vw, 5rem); }
+.portrait img, .booking-photo { filter: grayscale(1) contrast(1.1); }
+.intro .action, .release .action {
+  font-family: inherit;
+  text-transform: none;
+  letter-spacing: -.025em;
+  font-size: clamp(.875rem, 1.25vw, 1.1rem);
+  border: 1px solid currentColor;
+  border-radius: 100px;
+  color: inherit;
+  background: transparent;
+}
+.intro .action:is(.solid, :hover), .release .action.solid:hover {
+  background: var(--signal);
+  color: #090909;
+}
+.release .action:is(.solid, :hover), .intro .action.solid:hover {
+  background: #090909;
+  color: var(--signal);
+}
+.intro .action:focus-visible { outline-color: var(--signal); }
+.release .action:focus-visible { outline-color: #090909; }
+.shortcuts { border-top: 1px solid var(--rule); }
+.playlist a[aria-current] { background: var(--signal); color: #090909; }
+#contact::before { background: #090909a6; }
+#email { font-weight: 500; letter-spacing: -.06em; overflow-wrap: anywhere; }
+@media (max-width: 760px) {
+  .portrait { aspect-ratio: 1.05; }
+  .portrait img { object-position: 50% 10%; }
+  .intro { padding-block: 2rem; }
+  #band-name { font-size: 15.5vw; }
+  #ep-title { font-size: 13vw; }
+  .intro .action, .release .action { font-size: clamp(.72rem, 3.4vw, 1rem); }
+  .wrap h2:not(.kicker) { font-size: 13vw; }
+  .social { flex-wrap: wrap; gap: .25rem 1.5rem; }
+}
